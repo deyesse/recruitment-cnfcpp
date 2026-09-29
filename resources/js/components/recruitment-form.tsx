@@ -139,6 +139,19 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
         }
     }
 
+    let licenseExpiryError: string | null = null;
+    if (selectedPos && (profileType === 'chauffeur' || selectedPos.has_driving_license) && data.driving_license_expiry_date && data.driving_license_date) {
+        const expiryParts = data.driving_license_expiry_date.split('-');
+        const issueParts = data.driving_license_date.split('-');
+        if (expiryParts.length === 3 && expiryParts[0].length === 4 && issueParts.length === 3 && issueParts[0].length === 4) {
+            const expiryDate = new Date(data.driving_license_expiry_date);
+            const issueDate = new Date(data.driving_license_date);
+            if (expiryDate <= issueDate) {
+                licenseExpiryError = 'تاريخ انتهاء صلاحية رخصة السياقة يجب أن يكون بعد تاريخ الإصدار / الحصول على الرخصة.';
+            }
+        }
+    }
+
     // Real-time score calculation
     let calculatedScore: number | null = null;
     let scoreError: string | null = null;
@@ -857,6 +870,22 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                         {licenseError && (
                                             <p className="text-red-600 text-xs font-bold mt-2">
                                                 {licenseError}
+                                            </p>
+                                        )}
+                                    </div>
+                                    <div className="md:col-span-6 bg-blue-50 p-4 rounded-lg border border-blue-200">
+                                        <InputGroup
+                                            label="تاريخ انتهاء صلاحية الرخصة"
+                                            name="driving_license_expiry_date"
+                                            type="date"
+                                            value={data.driving_license_expiry_date}
+                                            onChange={handleChange}
+                                            required
+                                            disabled={timeLeft.isExpired}
+                                        />
+                                        {licenseExpiryError && (
+                                            <p className="text-red-600 text-xs font-bold mt-2">
+                                                {licenseExpiryError}
                                             </p>
                                         )}
                                     </div>

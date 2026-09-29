@@ -328,6 +328,10 @@
                                 <th class="bg-slate-100 font-bold border border-slate-400 p-1.5 text-slate-900">تاريخ الحصول عليها</th>
                                 <td class="border border-slate-400 p-1.5 font-mono text-slate-950">{{ $data['driving_license_date'] ?? '-' }}</td>
                             </tr>
+                            <tr>
+                                <th class="bg-slate-100 font-bold border border-slate-400 p-1.5 text-slate-900">تاريخ انتهاء صلاحية الرخصة</th>
+                                <td colspan="3" class="border border-slate-400 p-1.5 font-mono text-slate-950">{{ $data['driving_license_expiry_date'] ?? '-' }}</td>
+                            </tr>
                         </tbody>
                     </table>
                 </section>

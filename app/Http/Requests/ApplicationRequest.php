@@ -63,6 +63,7 @@ class ApplicationRequest extends FormRequest
             $rules['grade_9_average'] = 'required|numeric|min:0|max:20';
             $rules['driving_license_category'] = 'required|string|max:50';
             $rules['driving_license_date'] = 'required|date';
+            $rules['driving_license_expiry_date'] = 'required|date|after:driving_license_date';
         } elseif ($type === 'nettoyage') {
             // Nettoyage
             $rules['school_level'] = 'required|string|max:255';

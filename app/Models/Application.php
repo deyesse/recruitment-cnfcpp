@@ -159,6 +159,7 @@ class Application extends Model
             'equivalence_date' => 'date',
             'bac_year' => 'integer',
             'driving_license_date' => 'date',
+            'driving_license_expiry_date' => 'date',
             'is_admissible' => 'boolean',
         ];
     }

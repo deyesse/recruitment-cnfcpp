@@ -108,6 +108,10 @@ class ApplicationExporter extends Exporter
                 ->label('تاريخ الحصول على رخصة السياقة')
                 ->state(fn (Application $record) => $record->driving_license_date ? Carbon::parse($record->driving_license_date)->format('d/m/Y') : '-'),
 
+            ExportColumn::make('driving_license_expiry_date')
+                ->label('تاريخ انتهاء صلاحية رخصة السياقة')
+                ->state(fn (Application $record) => $record->driving_license_expiry_date ? Carbon::parse($record->driving_license_expiry_date)->format('d/m/Y') : '-'),
+
             // ── Scores & Screening Results (All Profiles) ──
             ExportColumn::make('bac_average')
                 ->label('معدل البكالوريا'),

@@ -127,7 +127,7 @@ Route::post('/apply', function (ApplicationRequest $request) {
     $validated['created_at'] = $app->created_at?->format('d/m/Y H:i') ?? now()->format('d/m/Y H:i');
 
     // Format dates in French format (d/m/Y) for presentation
-    foreach (['birth_date', 'cin_date', 'equivalence_date', 'driving_license_date'] as $dateField) {
+    foreach (['birth_date', 'cin_date', 'equivalence_date', 'driving_license_date', 'driving_license_expiry_date'] as $dateField) {
         if (! empty($validated[$dateField])) {
             try { $validated[$dateField] = \Carbon\Carbon::parse($validated[$dateField])->format('d/m/Y'); } catch (\Exception $e) {}
         }
@@ -229,6 +229,7 @@ Route::post('/reprint', function (\Illuminate\Http\Request $request) {
         // Chauffeur fields
         'driving_license_category' => $app->driving_license_category,
         'driving_license_date' => $app->driving_license_date?->format('d/m/Y'),
+        'driving_license_expiry_date' => $app->driving_license_expiry_date?->format('d/m/Y'),
         'score' => $app->calculated_score ?? $app->calculateScore(),
         'created_at' => $app->created_at?->format('d/m/Y H:i') ?? now()->format('d/m/Y H:i'),
     ];

@@ -49,6 +49,7 @@ interface SuccessProps {
     // Chauffeur
     driving_license_category?: string
     driving_license_date?: string
+    driving_license_expiry_date?: string
   }
 }
 
@@ -626,6 +627,14 @@ export default function Success({ data = {} }: SuccessProps) {
                       </th>
                       <td className="cell-value border border-slate-300 py-2.5 px-3 font-mono font-bold text-slate-950">
                         {data.driving_license_date || '-'}
+                      </td>
+                    </tr>
+                    <tr>
+                      <th className="cell-label bg-slate-50 font-bold border border-slate-300 py-2.5 px-3 text-slate-800">
+                        تاريخ انتهاء صلاحية الرخصة:
+                      </th>
+                      <td colSpan={3} className="cell-value border border-slate-300 py-2.5 px-3 font-mono font-bold text-slate-950">
+                        {data.driving_license_expiry_date || '-'}
                       </td>
                     </tr>
                     <tr>

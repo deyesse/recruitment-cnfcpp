@@ -34,6 +34,7 @@ export interface CandidateData {
     // Chauffeur (19)
     driving_license_category?: string;
     driving_license_date?: string;
+    driving_license_expiry_date?: string;
 }
 
 export const INITIAL_DATA: CandidateData = {
@@ -66,6 +67,7 @@ export const INITIAL_DATA: CandidateData = {
     grade_6_average: '',
     driving_license_category: 'ب',
     driving_license_date: '',
+    driving_license_expiry_date: '',
 };
 
 export const TUNISIAN_GOVERNORATES = [

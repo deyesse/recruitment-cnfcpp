@@ -422,6 +422,12 @@
                                 <span class="data-val data-val-mono">{{ $app->driving_license_date?->format('d/m/Y') ?: '-' }}</span>
                             </div>
                         </div>
+                        <div class="data-row" style="margin-bottom: 0;">
+                            <div class="data-item">
+                                <span class="data-label">تاريخ انتهاء صلاحية الرخصة</span>
+                                <span class="data-val data-val-mono">{{ $app->driving_license_expiry_date?->format('d/m/Y') ?: '-' }}</span>
+                            </div>
+                        </div>
 
                     @elseif($isTechnicien)
                         <div class="data-row-2col">
