@@ -57,6 +57,42 @@ class Application extends Model
         return (int) Carbon::parse($this->birth_date)->diffInYears(Carbon::parse($refDate));
     }
 
+    /**
+     * Get the candidate's age at the reference date as a detailed string (years, months, days).
+     */
+    public function getDetailedAgeAtReferenceDate(): ?string
+    {
+        if (! $this->birth_date) {
+            return null;
+        }
+
+        $pos = Position::where('code', (string) $this->position)->first();
+        $contestType = $this->contest?->contestType
+            ?? $pos?->contestType
+            ?? ContestType::where('code', $pos?->type ?? 'cadre')->first();
+
+        $refDate = $contestType?->age_reference_date
+            ?? ($this->contest?->starts_at ? $this->contest->starts_at->copy()->startOfYear() : null)
+            ?? Carbon::create(2026, 1, 1);
+
+        $birthDate = Carbon::parse($this->birth_date);
+        $ref = Carbon::parse($refDate);
+        $diff = $birthDate->diff($ref);
+
+        $parts = [];
+        if ($diff->y > 0) {
+            $parts[] = $diff->y . ' سنة';
+        }
+        if ($diff->m > 0) {
+            $parts[] = $diff->m . ' شهر';
+        }
+        if ($diff->d > 0) {
+            $parts[] = $diff->d . ' يوم';
+        }
+
+        return !empty($parts) ? implode(' و ', $parts) : '0 يوم';
+    }
+
     public function calculateScore(): float
     {
         $code = (string) $this->position;

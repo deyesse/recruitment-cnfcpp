@@ -44,8 +44,8 @@ class ApplicationExporter extends Exporter
                 ->state(fn (Application $record) => $record->birth_date ? Carbon::parse($record->birth_date)->format('d/m/Y') : '-'),
 
             ExportColumn::make('age_at_reference')
-                ->label('العمر في تاريخ المرجع (سنة)')
-                ->state(fn (Application $record) => $record->getAgeAtReferenceDate()),
+                ->label('العمر في تاريخ المرجع')
+                ->state(fn (Application $record) => $record->getDetailedAgeAtReferenceDate()),
 
             ExportColumn::make('cin')
                 ->label('رقم بطاقة التعريف الوطنية'),

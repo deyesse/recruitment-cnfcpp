@@ -207,8 +207,8 @@ class ApplicationsTable
                     ->searchable(),
 
                 TextColumn::make('age')
-                    ->label("العمر (المرجع)\n(سنة)")
-                    ->state(fn ($record) => $record->getAgeAtReferenceDate() ?? ($record->birth_date ? $record->birth_date->age : '-'))
+                    ->label("العمر (المرجع)")
+                    ->state(fn ($record) => $record->getDetailedAgeAtReferenceDate() ?? '-')
                     ->alignCenter()
                     ->sortable(query: function ($query, string $direction) {
                         return $query->orderBy('birth_date', $direction === 'asc' ? 'desc' : 'asc');
@@ -319,7 +319,7 @@ class ApplicationsTable
             'name'                     => 'الاسم واللقب',
             'gender'                   => 'الجنس',
             'birth_date'               => 'تاريخ الولادة',
-            'age_at_reference'         => 'العمر في تاريخ المرجع (سنة)',
+            'age_at_reference'         => 'العمر في تاريخ المرجع',
             'cin'                      => 'رقم بطاقة التعريف الوطنية',
             'cin_date'                 => 'تاريخ إصدار بطاقة التعريف',
             'tel'                      => 'رقم الهاتف',
@@ -417,7 +417,7 @@ class ApplicationsTable
             'name'                     => (string) $app->name,
             'gender'                   => (string) $app->gender,
             'birth_date'               => $app->birth_date ? Carbon::parse($app->birth_date)->format('d/m/Y') : '-',
-            'age_at_reference'         => (string) ($app->getAgeAtReferenceDate() ?? ($app->birth_date ? $app->birth_date->age : '-')),
+            'age_at_reference'         => (string) ($app->getDetailedAgeAtReferenceDate() ?? '-'),
             'cin'                      => (string) $app->cin,
             'cin_date'                 => $app->cin_date ? Carbon::parse($app->cin_date)->format('d/m/Y') : '-',
             'tel'                      => (string) $app->tel,
