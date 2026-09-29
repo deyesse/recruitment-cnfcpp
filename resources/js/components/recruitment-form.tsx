@@ -135,17 +135,35 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
         }
     }
 
+    let calculatedDetailedLicenseSeniority: string | null = null;
     let licenseError: string | null = null;
     if (selectedPos && (profileType === 'chauffeur' || selectedPos.has_driving_license) && data.driving_license_date) {
-        const minYears = selectedPos.driving_license_min_years != null ? Number(selectedPos.driving_license_min_years) : 0;
-        if (minYears > 0) {
-            const parts = data.driving_license_date.split('-');
-            if (parts.length === 3 && parts[0].length === 4) {
-                const licenseDate = new Date(data.driving_license_date);
-                const refDate = selectedPos.age_reference_date
-                    ? new Date(selectedPos.age_reference_date)
-                    : new Date('2026-01-01');
+        const parts = data.driving_license_date.split('-');
+        if (parts.length === 3 && parts[0].length === 4) {
+            const licenseDate = new Date(data.driving_license_date + 'T00:00:00');
+            const refDateStr = selectedPos.age_reference_date || '2026-01-01';
+            const refDate = new Date(refDateStr + 'T00:00:00');
 
+            if (!isNaN(licenseDate.getTime()) && !isNaN(refDate.getTime()) && licenseDate <= refDate) {
+                let years = refDate.getFullYear() - licenseDate.getFullYear();
+                let months = refDate.getMonth() - licenseDate.getMonth();
+                let days = refDate.getDate() - licenseDate.getDate();
+
+                if (days < 0) {
+                    months -= 1;
+                    const prevMonthLastDay = new Date(refDate.getFullYear(), refDate.getMonth(), 0).getDate();
+                    days += prevMonthLastDay;
+                }
+                if (months < 0) {
+                    years -= 1;
+                    months += 12;
+                }
+
+                calculatedDetailedLicenseSeniority = `${years} سنة و ${months} شهر و ${days} يوم`;
+            }
+
+            const minYears = selectedPos.driving_license_min_years != null ? Number(selectedPos.driving_license_min_years) : 0;
+            if (minYears > 0) {
                 const yearsAfter = new Date(licenseDate);
                 yearsAfter.setFullYear(yearsAfter.getFullYear() + minYears);
 
@@ -893,6 +911,12 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                             required
                                             disabled={timeLeft.isExpired}
                                         />
+                                        {calculatedDetailedLicenseSeniority && (
+                                            <div className="mt-1.5 text-xs text-blue-700 bg-blue-50 border border-blue-200 rounded px-2.5 py-1 flex items-center justify-between">
+                                                <span>أقدمية الرخصة في تاريخ المرجع:</span>
+                                                <span className="font-bold font-mono">{calculatedDetailedLicenseSeniority}</span>
+                                            </div>
+                                        )}
                                         {licenseError && (
                                             <p className="text-red-600 text-xs font-bold mt-2">
                                                 {licenseError}

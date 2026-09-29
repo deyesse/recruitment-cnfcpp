@@ -266,8 +266,8 @@ class ApplicationResource extends Resource
                                             ->color('primary'),
 
                                         TextEntry::make('driving_license_date')
-                                            ->label('تاريخ الحصول على الرخصة')
-                                            ->date('d/m/Y'),
+                                            ->label('تاريخ الحصول على الرخصة (الأقدمية)')
+                                            ->state(fn ($record) => ($record->driving_license_date ? $record->driving_license_date->format('d/m/Y') : '-') . ($record->driving_license_date ? ' (' . $record->getDetailedDrivingLicenseSeniority() . ')' : '')),
                                     ]),
 
                                 // --- PROFILE: NETTOYAGE ---

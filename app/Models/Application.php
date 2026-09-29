@@ -83,7 +83,36 @@ class Application extends Model
 
         $diff = $birthDate->diff($ref);
 
-        return "{$diff->y} سنة و {$diff->m} شهر و {$diff->d} يوم";
+        return "\u{200F}{$diff->y} سنة و {$diff->m} شهر و {$diff->d} يوم";
+    }
+
+    /**
+     * Get driving license seniority at the reference date as a detailed string (years, months, days).
+     */
+    public function getDetailedDrivingLicenseSeniority(): ?string
+    {
+        if (! $this->driving_license_date) {
+            return '-';
+        }
+
+        $pos = Position::where('code', (string) $this->position)->first();
+        $contestType = $this->contest?->contestType
+            ?? $pos?->contestType
+            ?? ContestType::where('code', $pos?->type ?? 'chauffeur')->first();
+
+        $refDate = $contestType?->age_reference_date
+            ?? ($this->contest?->starts_at ? $this->contest->starts_at->copy()->startOfYear() : null)
+            ?? Carbon::create(2026, 1, 1);
+
+        $licenseDate = Carbon::parse($this->driving_license_date);
+        $ref = Carbon::parse($refDate);
+        if ($licenseDate->gt($ref)) {
+            return "\u{200F}0 سنة و 0 شهر و 0 يوم";
+        }
+
+        $diff = $licenseDate->diff($ref);
+
+        return "\u{200F}{$diff->y} سنة و {$diff->m} شهر و {$diff->d} يوم";
     }
 
     public function calculateScore(): float

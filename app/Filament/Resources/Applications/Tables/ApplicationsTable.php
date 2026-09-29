@@ -108,12 +108,12 @@ class ApplicationsTable
                             echo ' xmlns:html="http://www.w3.org/TR/REC-html40">' . "\n";
                             echo ' <Styles>' . "\n";
                             echo '  <Style ss:ID="Default" ss:Name="Normal">' . "\n";
-                            echo '   <Alignment ss:Vertical="Center"/>' . "\n";
+                            echo '   <Alignment ss:Vertical="Center" ss:ReadingOrder="RightToLeft"/>' . "\n";
                             echo '   <Borders/>' . "\n";
                             echo '   <Font ss:FontName="Calibri" ss:Size="11" ss:Color="#000000"/>' . "\n";
                             echo '  </Style>' . "\n";
                             echo '  <Style ss:ID="Header">' . "\n";
-                            echo '   <Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/>' . "\n";
+                            echo '   <Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1" ss:ReadingOrder="RightToLeft"/>' . "\n";
                             echo '   <Borders>' . "\n";
                             echo '    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#004D4D"/>' . "\n";
                             echo '    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#004D4D"/>' . "\n";
@@ -124,7 +124,7 @@ class ApplicationsTable
                             echo '   <Interior ss:Color="#008080" ss:Pattern="Solid"/>' . "\n";
                             echo '  </Style>' . "\n";
                             echo '  <Style ss:ID="Cell">' . "\n";
-                            echo '   <Alignment ss:Vertical="Center" ss:Horizontal="Right"/>' . "\n";
+                            echo '   <Alignment ss:Vertical="Center" ss:Horizontal="Right" ss:ReadingOrder="RightToLeft"/>' . "\n";
                             echo '   <Borders>' . "\n";
                             echo '    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>' . "\n";
                             echo '    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>' . "\n";
@@ -133,7 +133,7 @@ class ApplicationsTable
                             echo '   </Borders>' . "\n";
                             echo '  </Style>' . "\n";
                             echo '  <Style ss:ID="CellCenter">' . "\n";
-                            echo '   <Alignment ss:Vertical="Center" ss:Horizontal="Center"/>' . "\n";
+                            echo '   <Alignment ss:Vertical="Center" ss:Horizontal="Center" ss:ReadingOrder="RightToLeft"/>' . "\n";
                             echo '   <Borders>' . "\n";
                             echo '    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>' . "\n";
                             echo '    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>' . "\n";
@@ -163,7 +163,7 @@ class ApplicationsTable
                                         'id', 'position', 'gender', 'birth_date', 'age_at_reference',
                                         'cin', 'cin_date', 'tel', 'postal_code', 'graduation_year',
                                         'end_school_year', 'equivalence_date', 'driving_license_date',
-                                        'driving_license_expiry_date',
+                                        'driving_license_seniority', 'driving_license_expiry_date',
                                         'bac_average', 'btp_average', 'grad_average', 'grade_9_average',
                                         'grade_6_average', 'calculated_score', 'test_grade', 'final_grade',
                                         'is_admissible', 'created_at',
@@ -213,6 +213,12 @@ class ApplicationsTable
                     ->sortable(query: function ($query, string $direction) {
                         return $query->orderBy('birth_date', $direction === 'asc' ? 'desc' : 'asc');
                     }),
+
+                TextColumn::make('driving_license_seniority')
+                    ->label('أقدمية رخصة السياقة (المرجع)')
+                    ->state(fn ($record) => $record->getDetailedDrivingLicenseSeniority() ?? '-')
+                    ->alignCenter()
+                    ->toggleable(isToggledHiddenByDefault: true),
 
                 TextColumn::make('created_at')
                     ->label('تاريخ ووقت التسجيل')
@@ -339,6 +345,7 @@ class ApplicationsTable
             'end_school_year'          => 'سنة الانقطاع عن الدراسة',
             'driving_license_category' => 'صنف رخصة السياقة',
             'driving_license_date'     => 'تاريخ الحصول على رخصة السياقة',
+            'driving_license_seniority' => 'أقدمية رخصة السياقة في تاريخ المرجع',
             'driving_license_expiry_date' => 'تاريخ انتهاء صلاحية رخصة السياقة',
             'bac_average'              => 'معدل البكالوريا',
             'btp_average'              => 'معدل مؤهل التقني (BTP)',
@@ -384,7 +391,7 @@ class ApplicationsTable
 
             'chauffeur' => array_merge($common, [
                 'school_level', 'school_institution', 'end_school_year',
-                'driving_license_category', 'driving_license_date',
+                'driving_license_category', 'driving_license_date', 'driving_license_seniority', 'driving_license_expiry_date',
                 'grade_9_average',
                 'calculated_score', 'test_grade', 'final_grade', 'is_admissible', 'created_at',
             ]),
@@ -437,6 +444,7 @@ class ApplicationsTable
             'end_school_year'          => (string) ($app->end_school_year ?? '-'),
             'driving_license_category' => (string) ($app->driving_license_category ?? '-'),
             'driving_license_date'     => $app->driving_license_date ? Carbon::parse($app->driving_license_date)->format('d/m/Y') : '-',
+            'driving_license_seniority' => (string) ($app->getDetailedDrivingLicenseSeniority() ?? '-'),
             'driving_license_expiry_date' => $app->driving_license_expiry_date ? Carbon::parse($app->driving_license_expiry_date)->format('d/m/Y') : '-',
             'bac_average'              => $app->bac_average ? number_format($app->bac_average, 2) : '-',
             'btp_average'              => $app->btp_average ? number_format($app->btp_average, 2) : '-',

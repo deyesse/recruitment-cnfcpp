@@ -418,8 +418,8 @@
                                 <span class="data-val" style="color: #0d9488;">{{ $app->driving_license_category ?: 'صنف ب (B)' }}</span>
                             </div>
                             <div class="data-item">
-                                <span class="data-label">تاريخ الحصول على الرخصة</span>
-                                <span class="data-val data-val-mono">{{ $app->driving_license_date?->format('d/m/Y') ?: '-' }}</span>
+                                <span class="data-label">تاريخ الحصول على الرخصة (الأقدمية)</span>
+                                <span class="data-val data-val-mono">{{ $app->driving_license_date?->format('d/m/Y') ?: '-' }} ({{ $app->getDetailedDrivingLicenseSeniority() ?: '-' }})</span>
                             </div>
                         </div>
                         <div class="data-row" style="margin-bottom: 0;">

@@ -125,6 +125,7 @@ Route::post('/apply', function (ApplicationRequest $request) {
     $validated['id'] = $app->id;
     $validated['score'] = $app->score;
     $validated['age'] = $app->getDetailedAgeAtReferenceDate();
+    $validated['driving_license_seniority'] = $app->getDetailedDrivingLicenseSeniority();
     $validated['created_at'] = $app->created_at?->format('d/m/Y H:i') ?? now()->format('d/m/Y H:i');
 
     // Format dates in French format (d/m/Y) for presentation
@@ -231,6 +232,7 @@ Route::post('/reprint', function (\Illuminate\Http\Request $request) {
         // Chauffeur fields
         'driving_license_category' => $app->driving_license_category,
         'driving_license_date' => $app->driving_license_date?->format('d/m/Y'),
+        'driving_license_seniority' => $app->getDetailedDrivingLicenseSeniority(),
         'driving_license_expiry_date' => $app->driving_license_expiry_date?->format('d/m/Y'),
         'score' => $app->calculated_score ?? $app->calculateScore(),
         'created_at' => $app->created_at?->format('d/m/Y H:i') ?? now()->format('d/m/Y H:i'),

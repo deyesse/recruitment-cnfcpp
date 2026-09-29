@@ -35,6 +35,7 @@ export interface CandidateData {
     // Chauffeur (19)
     driving_license_category?: string;
     driving_license_date?: string;
+    driving_license_seniority?: string;
     driving_license_expiry_date?: string;
 }
 
