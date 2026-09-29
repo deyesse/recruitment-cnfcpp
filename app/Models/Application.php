@@ -77,20 +77,13 @@ class Application extends Model
 
         $birthDate = Carbon::parse($this->birth_date);
         $ref = Carbon::parse($refDate);
+        if ($birthDate->gt($ref)) {
+            return '0 سنة و 0 شهر و 0 يوم';
+        }
+
         $diff = $birthDate->diff($ref);
 
-        $parts = [];
-        if ($diff->y > 0) {
-            $parts[] = $diff->y . ' سنة';
-        }
-        if ($diff->m > 0) {
-            $parts[] = $diff->m . ' شهر';
-        }
-        if ($diff->d > 0) {
-            $parts[] = $diff->d . ' يوم';
-        }
-
-        return !empty($parts) ? implode(' و ', $parts) : '0 يوم';
+        return "{$diff->y} سنة و {$diff->m} شهر و {$diff->d} يوم";
     }
 
     public function calculateScore(): float

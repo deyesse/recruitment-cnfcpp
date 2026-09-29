@@ -124,6 +124,7 @@ Route::post('/apply', function (ApplicationRequest $request) {
     $app = \App\Models\Application::create(Arr::except($validated, ['agreement', 'contest_name', 'show_score', 'header_text', 'footer_text', 'logo_url']));
     $validated['id'] = $app->id;
     $validated['score'] = $app->score;
+    $validated['age'] = $app->getDetailedAgeAtReferenceDate();
     $validated['created_at'] = $app->created_at?->format('d/m/Y H:i') ?? now()->format('d/m/Y H:i');
 
     // Format dates in French format (d/m/Y) for presentation
@@ -202,6 +203,7 @@ Route::post('/reprint', function (\Illuminate\Http\Request $request) {
         'name' => $app->name,
         'gender' => $app->gender,
         'birth_date' => $app->birth_date?->format('d/m/Y'),
+        'age' => $app->getDetailedAgeAtReferenceDate(),
         'address' => $app->address,
         'city' => $app->city,
         'governorate' => $app->governorate,

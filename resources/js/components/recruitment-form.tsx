@@ -93,24 +93,44 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
         }
     }
 
+    let calculatedDetailedAge: string | null = null;
     let ageError: string | null = null;
-    if (selectedPos && data.birth_date && (selectedPos.min_age || selectedPos.max_age)) {
+    if (data.birth_date) {
         const parts = data.birth_date.split('-');
         if (parts.length === 3 && parts[0].length === 4) {
-            const birthYear = parseInt(parts[0], 10);
-            const refYear = selectedPos.age_reference_date
-                ? new Date(selectedPos.age_reference_date).getFullYear()
-                : 2026;
-            const candidateAge = refYear - birthYear;
+            const birth = new Date(data.birth_date + 'T00:00:00');
+            const refDateStr = selectedPos?.age_reference_date || '2026-01-01';
+            const ref = new Date(refDateStr + 'T00:00:00');
 
-            const refFormatted = selectedPos.age_reference_date
-                ? new Date(selectedPos.age_reference_date).toLocaleDateString('fr-FR')
-                : '01/01/2026';
+            if (!isNaN(birth.getTime()) && !isNaN(ref.getTime()) && birth <= ref) {
+                let years = ref.getFullYear() - birth.getFullYear();
+                let months = ref.getMonth() - birth.getMonth();
+                let days = ref.getDate() - birth.getDate();
 
-            if (selectedPos.min_age && candidateAge < Number(selectedPos.min_age)) {
-                ageError = `تنبيه هام: سن المترشح (${candidateAge} سنة) أقل من السن الأدنى المسموح به لهذا الصنف (${selectedPos.min_age} سنة بتاريخ ${refFormatted}). يُرفض الملف تلقائياً.`;
-            } else if (selectedPos.max_age && candidateAge > Number(selectedPos.max_age)) {
-                ageError = `تنبيه هام: سن المترشح (${candidateAge} سنة) يتجاوز السن الأقصى المسموح به لهذا الصنف (${selectedPos.max_age} سنة بتاريخ ${refFormatted}). يُرفض الملف تلقائياً.`;
+                if (days < 0) {
+                    months -= 1;
+                    const prevMonthLastDay = new Date(ref.getFullYear(), ref.getMonth(), 0).getDate();
+                    days += prevMonthLastDay;
+                }
+                if (months < 0) {
+                    years -= 1;
+                    months += 12;
+                }
+
+                calculatedDetailedAge = `${years} سنة و ${months} شهر و ${days} يوم`;
+
+                if (selectedPos && (selectedPos.min_age || selectedPos.max_age)) {
+                    const candidateAge = years;
+                    const refFormatted = selectedPos.age_reference_date
+                        ? new Date(selectedPos.age_reference_date).toLocaleDateString('fr-FR')
+                        : '01/01/2026';
+
+                    if (selectedPos.min_age && candidateAge < Number(selectedPos.min_age)) {
+                        ageError = `تنبيه هام: سن المترشح (${calculatedDetailedAge}) أقل من السن الأدنى المسموح به لهذا الصنف (${selectedPos.min_age} سنة بتاريخ ${refFormatted}). يُرفض الملف تلقائياً.`;
+                    } else if (selectedPos.max_age && candidateAge > Number(selectedPos.max_age)) {
+                        ageError = `تنبيه هام: سن المترشح (${calculatedDetailedAge}) يتجاوز السن الأقصى المسموح به لهذا الصنف (${selectedPos.max_age} سنة بتاريخ ${refFormatted}). يُرفض الملف تلقائياً.`;
+                    }
+                }
             }
         }
     }
@@ -346,6 +366,12 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                 required
                                 disabled={timeLeft.isExpired}
                             />
+                            {calculatedDetailedAge && (
+                                <div className="mt-1.5 text-xs text-blue-700 bg-blue-50 border border-blue-200 rounded px-2.5 py-1 flex items-center justify-between">
+                                    <span>العمر في تاريخ المرجع:</span>
+                                    <span className="font-bold font-mono">{calculatedDetailedAge}</span>
+                                </div>
+                            )}
                             {(ageError || errors.birth_date) && (
                                 <div className="mt-2 p-3 bg-red-50 border border-red-300 rounded-lg text-red-700 text-sm font-bold flex items-center gap-2">
                                     <AlertTriangle size={18} className="shrink-0 text-red-600" />

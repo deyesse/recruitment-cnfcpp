@@ -21,7 +21,7 @@
                     'المنصب' => $data['position'],
                     'الاسم الكامل' => $data['name'],
                     'الجنس' => $data['gender'],
-                    'تاريخ الولادة' => $data['birth_date'],
+                    'تاريخ الولادة (العمر)' => !empty($data['age']) ? ($data['birth_date'] . ' (' . $data['age'] . ')') : $data['birth_date'],
                     'مكان الولادة' => $data['birth_place'],
                     'العنوان' => $data['address'],
                     'الولاية' => $data['governorate'],

@@ -4,6 +4,7 @@ export interface CandidateData {
     name: string;
     gender: 'ذكر' | 'انثى' | '';
     birth_date: string;
+    age?: string;
     birth_place?: string;
     address: string;
     governorate: string;

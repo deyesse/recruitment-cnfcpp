@@ -19,6 +19,7 @@ interface SuccessProps {
     name?: string
     gender?: string
     birth_date?: string
+    age?: string
     address?: string
     city?: string
     governorate?: string
@@ -291,10 +292,10 @@ export default function Success({ data = {} }: SuccessProps) {
                 </tr>
                 <tr>
                   <th className="cell-label bg-slate-50 font-bold border border-slate-300 py-2.5 px-3 text-slate-800">
-                    تاريخ الولادة:
+                    تاريخ الولادة (العمر):
                   </th>
                   <td className="cell-value border border-slate-300 py-2.5 px-3 font-mono font-bold text-slate-950">
-                    {data.birth_date || '-'}
+                    {data.birth_date || '-'} {data.age ? `(${data.age})` : ''}
                   </td>
                   <th className="cell-label bg-slate-50 font-bold border border-slate-300 py-2.5 px-3 text-slate-800">
                     رقم الهاتف:

@@ -11,7 +11,7 @@
         $isNettoyage = $posType === 'nettoyage';
 
         $posTitle = $pos?->name ?? ($app->position_name ?? ($isNettoyage ? 'عون تنظيف' : 'خطة رقم ' . $app->position));
-        $age = $app->birth_date ? $app->birth_date->age . ' سنة' : '-';
+        $age = $app->getDetailedAgeAtReferenceDate() ?? ($app->birth_date ? $app->birth_date->age . ' سنة' : '-');
         $scoreFormatted = $app->score !== null ? number_format($app->score, 2) : '-';
 
         // Extract initials
@@ -322,7 +322,7 @@
                         </div>
                         <div class="data-item">
                             <span class="data-label">تاريخ الولادة (العمر)</span>
-                            <span class="data-val data-val-mono">{{ $app->birth_date?->format('d/m/Y') ?: '-' }} (سنة {{ $app->birth_date?->age ?: '26' }})</span>
+                            <span class="data-val data-val-mono">{{ $app->birth_date?->format('d/m/Y') ?: '-' }} ({{ $app->getDetailedAgeAtReferenceDate() ?: '-' }})</span>
                         </div>
                     </div>
 

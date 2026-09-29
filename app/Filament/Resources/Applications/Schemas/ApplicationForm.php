@@ -32,6 +32,7 @@ class ApplicationForm
 
                 DatePicker::make('birth_date')
                     ->label('تاريخ الميلاد')
+                    ->helperText(fn ($record) => $record ? 'العمر في تاريخ المرجع: ' . ($record->getDetailedAgeAtReferenceDate() ?? '-') : null)
                     ->required(),
 
                 TextInput::make('address')

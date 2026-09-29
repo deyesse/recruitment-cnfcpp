@@ -147,7 +147,7 @@ class ApplicationResource extends Resource
 
                                     TextEntry::make('birth_date')
                                         ->label('تاريخ الولادة (العمر)')
-                                        ->state(fn ($record) => ($record->birth_date ? $record->birth_date->format('d/m/Y') : '-') . ' (' . ($record->birth_date ? $record->birth_date->age . ' سنة' : '-') . ')')
+                                        ->state(fn ($record) => ($record->birth_date ? $record->birth_date->format('d/m/Y') : '-') . ' (' . ($record->getDetailedAgeAtReferenceDate() ?? ($record->birth_date ? $record->birth_date->age . ' سنة' : '-')) . ')')
                                         ->fontFamily('mono')
                                         ->weight('bold'),
                                 ]),

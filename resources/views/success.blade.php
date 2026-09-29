@@ -170,8 +170,8 @@
                             <td class="border border-slate-400 p-1.5 font-mono text-slate-950">{{ $data['cin_date'] ?? '-' }}</td>
                         </tr>
                         <tr>
-                            <th class="bg-slate-100 font-bold border border-slate-400 p-1.5 text-slate-900">تاريخ الولادة</th>
-                            <td class="border border-slate-400 p-1.5 font-mono text-slate-950">{{ $data['birth_date'] ?? '-' }}</td>
+                            <th class="bg-slate-100 font-bold border border-slate-400 p-1.5 text-slate-900">تاريخ الولادة (العمر)</th>
+                            <td class="border border-slate-400 p-1.5 font-mono text-slate-950">{{ $data['birth_date'] ?? '-' }}@if(!empty($data['age'])) ({{ $data['age'] }})@endif</td>
                             <th class="bg-slate-100 font-bold border border-slate-400 p-1.5 text-slate-900">رقم الهاتف</th>
                             <td class="border border-slate-400 p-1.5 font-mono font-bold text-slate-950">{{ $data['tel'] ?? '-' }}</td>
                         </tr>
