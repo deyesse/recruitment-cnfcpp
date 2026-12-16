@@ -93,4 +93,24 @@ class UserPolicy
 
         return $user->isSuperAdmin();
     }
+
+    public function deleteAny(User $user): bool
+    {
+        return $user->isSuperAdmin();
+    }
+
+    public function restoreAny(User $user): bool
+    {
+        return $user->isSuperAdmin();
+    }
+
+    public function forceDeleteAny(User $user): bool
+    {
+        return $user->isSuperAdmin();
+    }
+
+    public function reorder(User $user): bool
+    {
+        return $user->isSuperAdmin();
+    }
 }
