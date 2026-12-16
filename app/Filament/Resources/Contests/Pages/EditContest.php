@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Contests\Pages;
 
 use App\Filament\Resources\Contests\ContestResource;
 use App\Models\Application;
+use App\Support\SecurityAudit;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Notifications\Notification;
@@ -33,6 +34,11 @@ class EditContest extends EditRecord
                     ]);
 
                     $deletedCount = Application::purgeTestApplicationsAndResetCounter($record->id);
+
+                    SecurityAudit::log('contest_test_mode_disabled_and_purged', [
+                        'contest_id' => $record->id,
+                        'deleted_applications' => $deletedCount,
+                    ]);
 
                     Notification::make()
                         ->title('تم إيقاف وضع الاختبار وتصفير العداد')

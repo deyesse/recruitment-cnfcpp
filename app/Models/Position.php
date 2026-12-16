@@ -6,7 +6,14 @@ use Illuminate\Database\Eloquent\Model;
 
 class Position extends Model
 {
-    protected $guarded = [];
+    protected $fillable = [
+        'code',
+        'name',
+        'contest_type_id',
+        'type',
+        'degree',
+        'specialty',
+    ];
 
     public function contestType(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {

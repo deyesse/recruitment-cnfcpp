@@ -12,7 +12,40 @@ class Application extends Model
 {
     use HasFactory;
 
-    protected $guarded = ['id', 'created_at', 'updated_at'];
+    protected $fillable = [
+        'contest_id',
+        'position',
+        'position_name',
+        'name',
+        'gender',
+        'birth_date',
+        'address',
+        'governorate',
+        'city',
+        'postal_code',
+        'cin',
+        'cin_date',
+        'tel',
+        'email',
+        'status',
+        'degree',
+        'specialty',
+        'graduation_year',
+        'institution',
+        'equivalence_decision',
+        'equivalence_date',
+        'bac_average',
+        'btp_average',
+        'grad_average',
+        'school_level',
+        'end_school_year',
+        'school_institution',
+        'grade_9_average',
+        'grade_6_average',
+        'driving_license_category',
+        'driving_license_date',
+        'driving_license_expiry_date',
+    ];
 
     public function contest(): BelongsTo
     {

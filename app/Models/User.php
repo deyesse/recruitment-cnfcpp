@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\SecurityAudit;
 use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthentication;
 use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthenticationRecovery;
 use Filament\Auth\MultiFactor\Email\Contracts\HasEmailAuthentication;
@@ -122,14 +123,77 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         return filled($this->app_authentication_secret) || $this->has_email_authentication;
     }
 
+    public function hasFortiTokenEnabled(): bool
+    {
+        return filled($this->app_authentication_secret);
+    }
+
+    public function resetFortiToken(): void
+    {
+        $this->forceFill([
+            'app_authentication_secret' => null,
+            'app_authentication_recovery_codes' => null,
+            'has_email_authentication' => false,
+        ])->save();
+    }
+
     protected static function booted(): void
     {
+        static::creating(function (User $user) {
+            if (blank($user->role)) {
+                $user->role = 'gestionnaire';
+            }
+
+            if (auth()->check() && ! auth()->user()->isSuperAdmin()) {
+                if (in_array($user->role, ['super_admin', 'admin'], true)) {
+                    $user->role = 'gestionnaire';
+                }
+            }
+        });
+
+        static::updating(function (User $user) {
+            if (auth()->check() && ! auth()->user()->isSuperAdmin() && $user->isDirty('role')) {
+                $originalRole = $user->getOriginal('role');
+                $isOwnAdminProfile = $user->id === auth()->id() && $originalRole === 'admin';
+                if (! $isOwnAdminProfile && in_array($user->role, ['super_admin', 'admin'], true)) {
+                    $user->role = $originalRole ?: 'gestionnaire';
+                }
+            }
+        });
+
         static::saving(function (User $user) {
-            if (in_array($user->role, ['super_admin', 'admin'])) {
+            if (in_array($user->role, ['super_admin', 'admin'], true)) {
                 $user->is_admin = true;
             } else {
                 $user->is_admin = false;
             }
+        });
+
+        static::created(function (User $user) {
+            SecurityAudit::log('user_created', [
+                'target_user_id' => $user->id,
+                'target_email' => $user->email,
+                'target_role' => $user->role,
+            ]);
+        });
+
+        static::updated(function (User $user) {
+            if ($user->wasChanged('role')) {
+                SecurityAudit::log('user_role_updated', [
+                    'target_user_id' => $user->id,
+                    'target_email' => $user->email,
+                    'old_role' => $user->getOriginal('role'),
+                    'new_role' => $user->role,
+                ]);
+            }
+        });
+
+        static::deleted(function (User $user) {
+            SecurityAudit::log('user_deleted', [
+                'target_user_id' => $user->id,
+                'target_email' => $user->email,
+                'target_role' => $user->role,
+            ]);
         });
     }
 

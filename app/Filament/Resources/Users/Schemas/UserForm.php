@@ -6,6 +6,7 @@ use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
+use Illuminate\Validation\Rules\Password;
 
 class UserForm
 {
@@ -15,6 +16,7 @@ class UserForm
             ->components([
                 TextInput::make('name')
                     ->label('الاسم')
+                    ->maxLength(255)
                     ->required(),
 
                 Select::make('role')
@@ -46,14 +48,20 @@ class UserForm
                 TextInput::make('email')
                     ->label('البريد الإلكتروني')
                     ->email()
+                    ->maxLength(255)
+                    ->unique(ignoreRecord: true)
                     ->required(),
 
                 DateTimePicker::make('email_verified_at')
-                    ->label('تاريخ التحقق من البريد الإلكتروني'),
+                    ->label('تاريخ التحقق من البريد الإلكتروني')
+                    ->visible(fn () => (bool) auth()->user()?->isSuperAdmin()),
 
                 TextInput::make('password')
                     ->label('كلمة المرور')
                     ->password()
+                    ->revealable()
+                    ->rule(Password::min(12)->mixedCase()->numbers()->symbols())
+                    ->helperText('يجب أن تتكون كلمة المرور من 12 حرفاً على الأقل وتحتوي على حروف كبيرة وصغيرة وأرقام ورموز.')
                     ->required(fn (string $operation): bool => $operation === 'create')
                     ->dehydrated(fn (?string $state) => filled($state)),
             ]);

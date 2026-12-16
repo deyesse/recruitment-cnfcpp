@@ -38,6 +38,7 @@ class ContestForm
                         FileUpload::make('logo_path')
                             ->label('شعار المؤسسة (Logo - اليسار)')
                             ->image()
+                            ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])
                             ->directory('contest-logos')
                             ->visibility('public')
                             ->imageResizeMode('contain')

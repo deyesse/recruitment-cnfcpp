@@ -50,15 +50,21 @@ class DatabaseSeeder extends Seeder
             Position::updateOrCreate(['code' => $p['code']], $p);
         }
 
-        // 4. Utilisateur Admin
-        User::firstOrCreate(
-            ['email' => 'samira.elmejdi@cnfcpp.tn'],
-            [
-                'name' => 'Admin',
-                'password' => 'Ghorassen75868@',
-                'is_admin' => true,
-                'email_verified_at' => now(),
-            ]
-        );
+        // 4. Utilisateur Super Admin (uniquement si configuré via variables d'environnement)
+        $adminEmail = env('INITIAL_ADMIN_EMAIL');
+        $adminPassword = env('INITIAL_ADMIN_PASSWORD');
+
+        if (filled($adminEmail) && filled($adminPassword)) {
+            User::firstOrCreate(
+                ['email' => $adminEmail],
+                [
+                    'name' => env('INITIAL_ADMIN_NAME', 'Super Admin'),
+                    'password' => $adminPassword,
+                    'role' => 'super_admin',
+                    'is_admin' => true,
+                    'email_verified_at' => now(),
+                ]
+            );
+        }
     }
 }

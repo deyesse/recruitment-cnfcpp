@@ -2,9 +2,8 @@
 
 namespace App\Providers\Filament;
 
+use App\Auth\FortiTokenAuthentication;
 use App\Filament\Resources\Applications\Pages\Dashboard;
-use Filament\Auth\MultiFactor\App\AppAuthentication;
-use Filament\Auth\MultiFactor\Email\EmailAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -33,11 +32,14 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogo(fn () => view('logo'))
             ->login()
             ->profile()
+            ->strictAuthorization()
             ->multiFactorAuthentication([
-                AppAuthentication::make()
-                    ->recoverable(),
-                EmailAuthentication::make(),
-            ])
+                FortiTokenAuthentication::make()
+                    ->brandName('CNFCPP - الإدارة')
+                    ->recoverable()
+                    ->recoveryCodeCount(8)
+                    ->codeWindow(1),
+            ], isRequired: true)
             ->databaseNotifications()
             ->renderHook(
                 PanelsRenderHook::FOOTER,

@@ -8,7 +8,7 @@ use Inertia\Inertia;
 
 Route::get('/', function () {
 
-    $contest = \App\Models\Contest::query()->where('ends_at', '>', now())->first();
+    $contest = \App\Models\Contest::activeQuery()->first();
     if ($contest == null) {
         $lastContest = \App\Models\Contest::query()->orderBy('ends_at', 'desc')->first();
         return view('end', ['lastContest' => $lastContest]);
@@ -55,7 +55,7 @@ Route::get('/', function () {
 })->name('home');
 
 Route::post('/unlock-test-mode', function (\Illuminate\Http\Request $request) {
-    $contest = \App\Models\Contest::query()->where('ends_at', '>', now())->first();
+    $contest = \App\Models\Contest::activeQuery()->first();
     if (! $contest || ! $contest->is_test_mode) {
         return back();
     }
@@ -67,7 +67,7 @@ Route::post('/unlock-test-mode', function (\Illuminate\Http\Request $request) {
         'test_code.string' => 'رمز الاختبار غير صالح.',
     ]);
 
-    if (trim($request->input('test_code')) === trim($contest->test_code)) {
+    if (hash_equals((string) trim($contest->test_code ?? ''), (string) trim($request->input('test_code', '')))) {
         session(['test_mode_unlocked_' . $contest->id => true]);
         return back();
     }
@@ -75,7 +75,7 @@ Route::post('/unlock-test-mode', function (\Illuminate\Http\Request $request) {
     return back()->withErrors([
         'test_code' => 'رمز الاختبار غير صحيح. الرجاء التثبت من الرمز.',
     ]);
-});
+})->middleware('throttle:test-unlock');
 
 Route::get('/success', function () {
     $data = session('data') ?? [];
@@ -102,9 +102,15 @@ Route::get('/success', function () {
 
 Route::post('/apply', function (ApplicationRequest $request) {
 
-    $contest = \App\Models\Contest::query()->where('ends_at', '>', now())->first();
+    $contest = \App\Models\Contest::activeQuery()->first();
 
-    if ($contest?->is_test_mode && ! session('test_mode_unlocked_' . $contest->id)) {
+    if (! $contest) {
+        return back()->withErrors([
+            'position' => 'عذراً، باب الترشح مغلق حالياً.',
+        ]);
+    }
+
+    if ($contest->is_test_mode && ! session('test_mode_unlocked_' . $contest->id)) {
         return back()->withErrors([
             'test_code' => 'المناظرة في وضع الاختبار. يرجى إدخال رمز الاختبار أولاً.',
         ]);
@@ -112,19 +118,53 @@ Route::post('/apply', function (ApplicationRequest $request) {
 
     $validated = $request->validated();
 
-    $validated['contest_id'] = $contest?->id;
-    $validated['contest_name'] = $contest?->name;
-    $validated['show_score'] = (bool) ($contest?->show_score ?? true);
-    $validated['header_text'] = $contest?->header_text;
-    $validated['footer_text'] = \App\Models\Setting::getFooterText($contest?->footer_text);
-    $validated['logo_url'] = $contest?->logo_path ? asset('storage/' . $contest->logo_path) : asset('cnfcpp.png');
+    $validated['contest_id'] = $contest->id;
+    $validated['contest_name'] = $contest->name;
+    $validated['show_score'] = (bool) ($contest->show_score ?? true);
+    $validated['header_text'] = $contest->header_text;
+    $validated['footer_text'] = \App\Models\Setting::getFooterText($contest->footer_text);
+    $validated['logo_url'] = $contest->logo_path ? asset('storage/' . $contest->logo_path) : asset('cnfcpp.png');
     $positionModel = Position::where('code', $validated['position'])->with('contestType')->first();
     $validated['position_name'] = $positionModel?->name;
     $validated['position_type'] = $positionModel?->contestType?->code ?? $positionModel?->type ?? 'cadre';
     $validated['base_average_field'] = $positionModel?->contestType?->base_average_field ?? 'bac_average';
     $validated['min_score'] = $positionModel?->contestType?->min_score ?? 12.0;
 
-    $app = \App\Models\Application::create(Arr::except($validated, ['agreement', 'contest_name', 'show_score', 'header_text', 'footer_text', 'logo_url']));
+    $allowedCreateFields = [
+        'contest_id',
+        'position',
+        'position_name',
+        'name',
+        'gender',
+        'birth_date',
+        'address',
+        'governorate',
+        'city',
+        'postal_code',
+        'cin',
+        'cin_date',
+        'tel',
+        'email',
+        'degree',
+        'specialty',
+        'graduation_year',
+        'institution',
+        'equivalence_decision',
+        'equivalence_date',
+        'bac_average',
+        'btp_average',
+        'grad_average',
+        'school_level',
+        'end_school_year',
+        'school_institution',
+        'grade_9_average',
+        'grade_6_average',
+        'driving_license_category',
+        'driving_license_date',
+        'driving_license_expiry_date',
+    ];
+
+    $app = \App\Models\Application::create(Arr::only($validated, $allowedCreateFields));
     $validated['id'] = $app->id;
     $validated['score'] = $app->score;
     $validated['age'] = $app->getDetailedAgeAtReferenceDate();
@@ -140,7 +180,7 @@ Route::post('/apply', function (ApplicationRequest $request) {
 
     return Redirect::to('/success')->with(['data' => $validated]);
 
-});
+})->middleware('throttle:apply');
 
 Route::get('/reprint', function () {
     return Inertia::render('reprint');
@@ -150,7 +190,7 @@ Route::post('/reprint', function (\Illuminate\Http\Request $request) {
     $credentials = $request->validate([
         'cin' => 'required|numeric|digits:8',
         'tel' => 'required|numeric|digits:8',
-        'registration_date' => 'required',
+        'registration_date' => 'required|string|max:20',
     ], [
         'cin.required' => 'رقم بطاقة التعريف الوطنية إلزامي.',
         'cin.numeric' => 'رقم بطاقة التعريف الوطنية يجب أن يتكون من أرقام فقط.',
@@ -244,5 +284,5 @@ Route::post('/reprint', function (\Illuminate\Http\Request $request) {
     ];
 
     return Redirect::to('/success')->with(['data' => $data]);
-});
+})->middleware('throttle:reprint');
 // require __DIR__.'/settings.php';

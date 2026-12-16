@@ -59,12 +59,16 @@ class UserPolicy
      */
     public function delete(User $user, User $model): bool
     {
+        if ($user->id === $model->id) {
+            return false;
+        }
+
         if ($user->isSuperAdmin()) {
             return true;
         }
 
         if ($user->isAdmin()) {
-            return $model->isGestionnaire() && $model->id !== $user->id;
+            return $model->isGestionnaire();
         }
 
         return false;
@@ -83,6 +87,10 @@ class UserPolicy
      */
     public function forceDelete(User $user, User $model): bool
     {
+        if ($user->id === $model->id) {
+            return false;
+        }
+
         return $user->isSuperAdmin();
     }
 }

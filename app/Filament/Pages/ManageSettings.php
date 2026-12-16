@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Models\Setting;
+use App\Support\SecurityAudit;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
@@ -72,6 +73,8 @@ class ManageSettings extends Page implements HasForms
 
         Setting::set('footer_text', $state['footer_text'] ?? '');
 
+        SecurityAudit::log('settings_footer_updated');
+
         Notification::make()
             ->title('تم حفظ الإعدادات بنجاح')
             ->body('تم تحديث نص التذييل (Powered by) على كامل المنظومة والمطبوعات.')
@@ -92,6 +95,7 @@ class ManageSettings extends Page implements HasForms
                 ->action(function () {
                     $default = '© Powered by <span class="font-semibold text-sky-700">E..E.E. Bouzekri</span> - <span class="font-semibold text-sky-700">DSI-CNFCPP</span> August 2026';
                     Setting::set('footer_text', $default);
+                    SecurityAudit::log('settings_footer_reset');
                     $this->form->fill(['footer_text' => $default]);
 
                     Notification::make()

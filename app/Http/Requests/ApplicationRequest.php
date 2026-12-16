@@ -114,10 +114,20 @@ class ApplicationRequest extends FormRequest
             $cin = $this->input('cin');
             $email = $this->input('email');
 
-            // Resolve contest and its uniqueness mode
-            $contest = \App\Models\Contest::query()->where('ends_at', '>', now())->first();
-            $uniquenessMode = $contest?->uniqueness_mode ?? 'per_contest';
-            $contestId = $contest?->id;
+            // Resolve active contest and verify position scope
+            $contest = \App\Models\Contest::activeQuery()->first();
+            if (! $contest) {
+                $validator->errors()->add('position', 'عذراً، باب الترشح مغلق حالياً.');
+                return;
+            }
+
+            if ($contest->positions()->exists() && ! $contest->positions()->where('positions.code', $code)->exists()) {
+                $validator->errors()->add('position', 'الخطة الوظيفية المختارة غير مفتوحة في هذه المناظرة.');
+                return;
+            }
+
+            $uniquenessMode = $contest->uniqueness_mode ?? 'per_contest';
+            $contestId = $contest->id;
 
             // -----------------------------------------------
             // Duplicate Check based on uniqueness mode

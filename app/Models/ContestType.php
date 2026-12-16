@@ -7,7 +7,27 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ContestType extends Model
 {
-    protected $guarded = [];
+    protected $fillable = [
+        'code',
+        'name',
+        'min_school_level',
+        'min_score',
+        'coeff_bac_btp',
+        'coeff_grad_degree',
+        'bonus_per_extra_year',
+        'max_extra_years',
+        'has_bac',
+        'has_degree',
+        'has_school_level',
+        'has_driving_license',
+        'driving_license_min_years',
+        'has_age_bonus',
+        'base_average_field',
+        'school_levels',
+        'min_age',
+        'max_age',
+        'age_reference_date',
+    ];
 
     protected function casts(): array
     {

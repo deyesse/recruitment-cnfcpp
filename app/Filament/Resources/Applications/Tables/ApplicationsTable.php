@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Applications\Tables;
 use App\Filament\Exports\ApplicationExporter;
 use App\Models\Contest;
 use App\Models\Position;
+use App\Support\SecurityAudit;
 use Carbon\Carbon;
 use Filament\Actions\Action;
 use Filament\Actions\ExportAction;
@@ -98,6 +99,12 @@ class ApplicationsTable
                         $selectedCols = $data['columns'] ?? array_keys(static::getAllExportColumns());
                         $allCols = static::getAllExportColumns();
 
+                        SecurityAudit::log('applications_exported', [
+                            'preset' => $data['preset'] ?? 'all',
+                            'position_filter' => $data['position_filter'] ?? 'all',
+                            'count' => $applications->count(),
+                        ]);
+
                         return response()->streamDownload(function () use ($applications, $selectedCols, $allCols) {
                             echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
                             echo '<?mso-application progid="Excel.Sheet"?>' . "\n";
@@ -157,7 +164,7 @@ class ApplicationsTable
                             foreach ($applications as $app) {
                                 echo '   <Row ss:Height="22">' . "\n";
                                 foreach ($selectedCols as $colKey) {
-                                    $val = static::getExportCellValue($app, $colKey);
+                                    $val = static::sanitizeSpreadsheetValue(static::getExportCellValue($app, $colKey));
                                     $cleanVal = htmlspecialchars((string) $val, ENT_XML1, 'UTF-8');
                                     $isCentered = in_array($colKey, [
                                         'id', 'position', 'gender', 'birth_date', 'age_at_reference',
@@ -279,6 +286,11 @@ class ApplicationsTable
                         $record->status = 'مقبول';
 
                         $record->save();
+
+                        SecurityAudit::log('application_accepted', [
+                            'application_id' => $record->id,
+                            'position' => $record->position,
+                        ]);
                     })
                     ->visible(fn ($record) => $record->status === 'جديد' && ! auth()->user()?->isGestionnaire()),
                 Action::make('revert')
@@ -289,6 +301,11 @@ class ApplicationsTable
                         $record->test_grade = null;
                         $record->status = 'جديد';
                         $record->save();
+
+                        SecurityAudit::log('application_reverted', [
+                            'application_id' => $record->id,
+                            'position' => $record->position,
+                        ]);
                     })
                     ->visible(fn ($record) => $record->status === 'مقبول' && ! auth()->user()?->isGestionnaire()),
 
@@ -305,6 +322,11 @@ class ApplicationsTable
                     ->action(function ($record, $data) {
                         $record->test_grade = $data['test_grade'];
                         $record->save();
+
+                        SecurityAudit::log('application_test_graded', [
+                            'application_id' => $record->id,
+                            'test_grade' => $record->test_grade,
+                        ]);
                     })
                     ->visible(fn ($record) => $record->status === 'مقبول' && ! auth()->user()?->isGestionnaire()),
 
@@ -458,5 +480,17 @@ class ApplicationsTable
             'created_at'               => $app->created_at ? Carbon::parse($app->created_at)->format('d/m/Y H:i') : '-',
             default                    => '',
         };
+    }
+
+    /**
+     * Neutralize spreadsheet formula injection payloads (=, +, -, @, tab, CR).
+     */
+    public static function sanitizeSpreadsheetValue(string $value): string
+    {
+        if ($value !== '' && in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true) && ! is_numeric($value)) {
+            return "'" . $value;
+        }
+
+        return $value;
     }
 }

@@ -65,8 +65,13 @@ class ApplicationForm
                     ->tel()
                     ->required(),
 
-                TextInput::make('status')
-                    ->label('الحالة'),
+                Select::make('status')
+                    ->label('الحالة')
+                    ->options([
+                        'جديد' => 'جديد',
+                        'مقبول' => 'مقبول',
+                        'مرفوض' => 'مرفوض',
+                    ]),
 
                 TextInput::make('email')
                     ->label('البريد الإلكتروني')
