@@ -22,9 +22,30 @@ use Illuminate\Support\Facades\Hash;
 class FortiTokenAuthentication extends AppAuthentication
 {
     /**
-     * Strict RFC 6238 tolerance (±1 step = ±30s) for FortiToken Mobile.
+     * Strict RFC 6238 tolerance (±2 steps = ±60s) for FortiToken Mobile.
      */
-    protected int $codeWindow = 1;
+    protected int $codeWindow = 2;
+
+    public function verifyCode(string $code, ?string $secret = null): bool
+    {
+        $normalized = preg_replace('/\s+/', '', trim($code)) ?? trim($code);
+        /** @var HasAppAuthentication $user */
+        $user = Filament::auth()->user();
+        $resolvedSecret = $secret ?? $this->getSecret($user);
+
+        if ((bool) $this->google2FA->verifyKey($resolvedSecret, $normalized, $this->getCodeWindow())) {
+            return true;
+        }
+
+        // Detect server/client clock drift (±15 minutes) for security log diagnostics without weakening verification
+        if ((bool) $this->google2FA->verifyKey($resolvedSecret, $normalized, 30)) {
+            SecurityAudit::log('fortitoken_clock_drift_detected', [
+                'server_utc' => now()->utc()->toIso8601String(),
+            ], $user instanceof Authenticatable ? $user : null);
+        }
+
+        return false;
+    }
 
     /**
      * Do not allow self-service disabling of mandatory 2FA from the user profile.

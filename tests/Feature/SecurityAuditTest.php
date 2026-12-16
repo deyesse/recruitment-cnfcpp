@@ -41,7 +41,7 @@ test('mandatory FortiToken Mobile 2FA is enforced on admin panel with anti-repla
     $providers = $panel->getMultiFactorAuthenticationProviders();
     expect(array_keys($providers))->toBe(['app']);
     expect($providers['app'])->toBeInstanceOf(FortiTokenAuthentication::class);
-    expect($providers['app']->getCodeWindow())->toBe(1);
+    expect($providers['app']->getCodeWindow())->toBe(2);
 
     $admin = User::factory()->create([
         'role' => 'admin',

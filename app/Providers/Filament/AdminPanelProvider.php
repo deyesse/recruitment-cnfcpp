@@ -35,11 +35,17 @@ class AdminPanelProvider extends PanelProvider
             ->strictAuthorization()
             ->multiFactorAuthentication([
                 FortiTokenAuthentication::make()
-                    ->brandName('CNFCPP - الإدارة')
+                    ->brandName('CNFCPP - Administration')
                     ->recoverable()
                     ->recoveryCodeCount(8)
-                    ->codeWindow(1),
+                    ->codeWindow(2),
             ], isRequired: true)
+            ->renderHook(
+                PanelsRenderHook::HEAD_END,
+                fn () => new \Illuminate\Support\HtmlString(
+                    '<style>.fi-one-time-code-input-ctn{direction:ltr !important;text-align:left !important;}.fi-one-time-code-input-ctn input.fi-one-time-code-input{direction:ltr !important;text-align:left !important;}</style>'
+                )
+            )
             ->databaseNotifications()
             ->renderHook(
                 PanelsRenderHook::FOOTER,

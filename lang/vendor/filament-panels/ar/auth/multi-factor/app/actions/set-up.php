@@ -16,7 +16,7 @@ return [
 
             'qr_code' => [
 
-                'instruction' => 'امسح رمز الاستجابة السريعة (QR Code) التالي باستخدام تطبيق FortiToken Mobile:',
+                'instruction' => 'امسح رمز الاستجابة السريعة (QR Code) التالي باستخدام تطبيق <span dir="ltr">FortiToken Mobile</span>:',
 
                 'alt' => 'رمز الاستجابة السريعة لتطبيق FortiToken Mobile',
 
@@ -24,7 +24,7 @@ return [
 
             'text_code' => [
 
-                'instruction' => 'أو أدخل هذا المفتاح السري يدوياً في تطبيق FortiToken Mobile:',
+                'instruction' => 'أو أدخل هذا المفتاح السري يدوياً في تطبيق <span dir="ltr">FortiToken Mobile</span>:',
 
                 'messages' => [
                     'copied' => 'تم النسخ',
