@@ -258,7 +258,7 @@ export default function Success({ data = {} }: SuccessProps) {
              ══════════════════════════════════════════════════════════════ */}
           <section className="section-block mb-5">
             <h2 className="section-heading text-xs md:text-sm font-extrabold text-white bg-teal-800 py-1.5 px-4 rounded-t flex items-center justify-between">
-              <span>I. الهوية والمعلومات الشخصية</span>
+              <span>I. المعطيات الشخصية</span>
             </h2>
 
             <table className="doc-table w-full text-right text-xs md:text-sm border border-slate-300 border-t-0">
@@ -293,10 +293,10 @@ export default function Success({ data = {} }: SuccessProps) {
                 </tr>
                 <tr>
                   <th className="cell-label bg-slate-50 font-bold border border-slate-300 py-2.5 px-3 text-slate-800">
-                    تاريخ الولادة (العمر):
+                    تاريخ الولادة:
                   </th>
                   <td className="cell-value border border-slate-300 py-2.5 px-3 font-mono font-bold text-slate-950">
-                    {data.birth_date || '-'} {data.age ? `(${data.age})` : ''}
+                    {data.birth_date || '-'}
                   </td>
                   <th className="cell-label bg-slate-50 font-bold border border-slate-300 py-2.5 px-3 text-slate-800">
                     رقم الهاتف:
@@ -394,7 +394,7 @@ export default function Success({ data = {} }: SuccessProps) {
 
               <section className="section-block mb-5">
                 <h2 className="section-heading text-xs md:text-sm font-extrabold text-white bg-teal-800 py-1.5 px-4 rounded-t flex items-center justify-between">
-                  <span>III. النتائج ومقياس الفرز الأولي</span>
+                  <span>III. المعدلات المصرح بها</span>
                 </h2>
                 <table className="doc-table w-full text-right text-xs md:text-sm border border-slate-300 border-t-0">
                   <tbody>
@@ -416,14 +416,8 @@ export default function Success({ data = {} }: SuccessProps) {
                       <th className="cell-label bg-slate-50 font-bold border border-slate-300 py-2.5 px-3 text-slate-800">
                         مجموع النقاط المحتسب:
                       </th>
-                      <td className="cell-value border border-slate-300 py-2.5 px-3 font-mono font-black text-teal-800 text-sm md:text-base">
+                      <td colSpan={3} className="cell-value border border-slate-300 py-2.5 px-3 font-mono font-black text-teal-800 text-sm md:text-base">
                         {scoreFormatted} نقطة
-                      </td>
-                      <th className="cell-label bg-slate-50 font-bold border border-slate-300 py-2.5 px-3 text-slate-800">
-                        صيغة الفرز الأولي (مجموع النقاط):
-                      </th>
-                      <td className="cell-value border border-slate-300 py-2.5 px-3 text-slate-950 font-medium text-xs">
-                        (معدل البكالوريا × 60%) + (معدل سنة التخرج × 40%)
                       </td>
                     </tr>
                   </tbody>
@@ -485,7 +479,7 @@ export default function Success({ data = {} }: SuccessProps) {
 
               <section className="section-block mb-5">
                 <h2 className="section-heading text-xs md:text-sm font-extrabold text-white bg-teal-800 py-1.5 px-4 rounded-t flex items-center justify-between">
-                  <span>III. النتائج ومقياس الفرز الأولي</span>
+                  <span>III. المعدلات المصرح بها</span>
                 </h2>
                 <table className="doc-table w-full text-right text-xs md:text-sm border border-slate-300 border-t-0">
                   <tbody>
@@ -507,14 +501,8 @@ export default function Success({ data = {} }: SuccessProps) {
                       <th className="cell-label bg-slate-50 font-bold border border-slate-300 py-2.5 px-3 text-slate-800">
                         مجموع النقاط المحتسب:
                       </th>
-                      <td className="cell-value border border-slate-300 py-2.5 px-3 font-mono font-black text-teal-800 text-sm md:text-base">
+                      <td colSpan={3} className="cell-value border border-slate-300 py-2.5 px-3 font-mono font-black text-teal-800 text-sm md:text-base">
                         {scoreFormatted} نقطة
-                      </td>
-                      <th className="cell-label bg-slate-50 font-bold border border-slate-300 py-2.5 px-3 text-slate-800">
-                        صيغة الفرز الأولي (مجموع النقاط):
-                      </th>
-                      <td className="cell-value border border-slate-300 py-2.5 px-3 text-slate-950 font-medium text-xs">
-                        (معدل البكالوريا أو مؤهل التقني المهني × 40%) + (معدل سنة التخرج × 60%)
                       </td>
                     </tr>
                   </tbody>
@@ -565,7 +553,7 @@ export default function Success({ data = {} }: SuccessProps) {
 
               <section className="section-block mb-5">
                 <h2 className="section-heading text-xs md:text-sm font-extrabold text-white bg-teal-800 py-1.5 px-4 rounded-t flex items-center justify-between">
-                  <span>III. النتائج ومقياس الفرز الأولي</span>
+                  <span>III. المعدلات المصرح بها</span>
                 </h2>
                 <table className="doc-table w-full text-right text-xs md:text-sm border border-slate-300 border-t-0">
                   <tbody>
@@ -581,14 +569,6 @@ export default function Success({ data = {} }: SuccessProps) {
                       </th>
                       <td className="cell-value w-[30%] border border-slate-300 py-2.5 px-3 font-mono font-black text-teal-800 text-sm md:text-base">
                         {scoreFormatted} نقطة
-                      </td>
-                    </tr>
-                    <tr>
-                      <th className="cell-label bg-slate-50 font-bold border border-slate-300 py-2.5 px-3 text-slate-800">
-                        صيغة الفرز الأولي المعتمدة:
-                      </th>
-                      <td colSpan={3} className="cell-value border border-slate-300 py-2.5 px-3 text-slate-900 text-xs leading-relaxed">
-                        معدل السنة التاسعة من التعليم الأساسي + 1 نقطة عن كل سنة دراسية تفوق المستوى الأدنى المطلوب (في حدود 4 سنوات كحد أقصى).
                       </td>
                     </tr>
                   </tbody>
@@ -625,10 +605,10 @@ export default function Success({ data = {} }: SuccessProps) {
                         {data.driving_license_category || 'صنف ب (B)'}
                       </td>
                       <th className="cell-label bg-slate-50 font-bold border border-slate-300 py-2.5 px-3 text-slate-800">
-                        تاريخ الحصول على الرخصة (الأقدمية):
+                        تاريخ الحصول على الرخصة:
                       </th>
                       <td className="cell-value border border-slate-300 py-2.5 px-3 font-mono font-bold text-slate-950">
-                        {data.driving_license_date || '-'} {data.driving_license_seniority ? `(${data.driving_license_seniority})` : ''}
+                        {data.driving_license_date || '-'}
                       </td>
                     </tr>
                     <tr>
@@ -653,7 +633,7 @@ export default function Success({ data = {} }: SuccessProps) {
 
               <section className="section-block mb-5">
                 <h2 className="section-heading text-xs md:text-sm font-extrabold text-white bg-teal-800 py-1.5 px-4 rounded-t flex items-center justify-between">
-                  <span>III. النتائج ومقياس الفرز الأولي</span>
+                  <span>III. المعدلات المصرح بها</span>
                 </h2>
                 <table className="doc-table w-full text-right text-xs md:text-sm border border-slate-300 border-t-0">
                   <tbody>
@@ -669,14 +649,6 @@ export default function Success({ data = {} }: SuccessProps) {
                       </th>
                       <td className="cell-value w-[30%] border border-slate-300 py-2.5 px-3 font-mono font-black text-teal-800 text-sm md:text-base">
                         {scoreFormatted} نقطة
-                      </td>
-                    </tr>
-                    <tr>
-                      <th className="cell-label bg-slate-50 font-bold border border-slate-300 py-2.5 px-3 text-slate-800">
-                        صيغة الفرز الأولي المعتمدة:
-                      </th>
-                      <td colSpan={3} className="cell-value border border-slate-300 py-2.5 px-3 text-slate-900 text-xs leading-relaxed">
-                        معدل السنة التاسعة من التعليم الأساسي + 1 نقطة عن كل سنة دراسية تفوق المستوى الأدنى المطلوب.
                       </td>
                     </tr>
                   </tbody>
@@ -727,7 +699,7 @@ export default function Success({ data = {} }: SuccessProps) {
 
               <section className="section-block mb-5">
                 <h2 className="section-heading text-xs md:text-sm font-extrabold text-white bg-teal-800 py-1.5 px-4 rounded-t flex items-center justify-between">
-                  <span>III. النتائج ومقياس الفرز الأولي</span>
+                  <span>III. المعدلات المصرح بها</span>
                 </h2>
                 <table className="doc-table w-full text-right text-xs md:text-sm border border-slate-300 border-t-0">
                   <tbody>
@@ -743,14 +715,6 @@ export default function Success({ data = {} }: SuccessProps) {
                       </th>
                       <td className="cell-value w-[30%] border border-slate-300 py-2.5 px-3 font-mono font-black text-teal-800 text-sm md:text-base">
                         {scoreFormatted} نقطة
-                      </td>
-                    </tr>
-                    <tr>
-                      <th className="cell-label bg-slate-50 font-bold border border-slate-300 py-2.5 px-3 text-slate-800">
-                        صيغة الفرز الأولي المعتمدة:
-                      </th>
-                      <td colSpan={3} className="cell-value border border-slate-300 py-2.5 px-3 text-slate-900 text-xs leading-relaxed">
-                        معدل السنة السادسة أساسي + 1 نقطة عن كل سنة دراسية تفوق المستوى الأدنى المطلوب (في حدود 3 سنوات كحد أقصى).
                       </td>
                     </tr>
                   </tbody>

@@ -30,6 +30,7 @@ Route::get('/', function () {
             'min_age' => $pos->contestType?->min_age,
             'max_age' => $pos->contestType?->max_age,
             'age_reference_date' => $pos->contestType?->age_reference_date?->format('Y-m-d'),
+            'min_score' => $pos->contestType?->min_score ?? 12.0,
             'driving_license_min_years' => $pos->contestType?->driving_license_min_years,
             'school_levels' => $pos->contestType?->school_levels ?? [],
             'has_driving_license' => (bool) ($pos->contestType?->has_driving_license ?? (($pos->contestType?->code ?? $pos->type) === 'chauffeur')),
@@ -43,6 +44,7 @@ Route::get('/', function () {
     return Inertia::render('welcome', [
         'positions' => $positions,
         'deadline' => $deadline,
+        'closingDate' => $contest->ends_at->format('Y-m-d'),
         'degrees' => $degrees,
         'currentlyRecruiting' => true,
         'contestName' => $contest->name,
@@ -62,6 +64,7 @@ Route::post('/unlock-test-mode', function (\Illuminate\Http\Request $request) {
         'test_code' => 'required|string',
     ], [
         'test_code.required' => 'رمز الاختبار إلزامي.',
+        'test_code.string' => 'رمز الاختبار غير صالح.',
     ]);
 
     if (trim($request->input('test_code')) === trim($contest->test_code)) {
@@ -150,8 +153,10 @@ Route::post('/reprint', function (\Illuminate\Http\Request $request) {
         'registration_date' => 'required',
     ], [
         'cin.required' => 'رقم بطاقة التعريف الوطنية إلزامي.',
+        'cin.numeric' => 'رقم بطاقة التعريف الوطنية يجب أن يتكون من أرقام فقط.',
         'cin.digits' => 'رقم بطاقة التعريف الوطنية يجب أن يتكون من 8 أرقام.',
         'tel.required' => 'رقم الهاتف الجوال إلزامي.',
+        'tel.numeric' => 'رقم الهاتف الجوال يجب أن يتكون من أرقام فقط.',
         'tel.digits' => 'رقم الهاتف يجب أن يتكون من 8 أرقام.',
         'registration_date.required' => 'تاريخ التسجيل إلزامي.',
     ]);

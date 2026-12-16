@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Number;
 use Illuminate\Support\ServiceProvider;
 
@@ -21,6 +22,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        App::setLocale('ar');
         Number::useLocale('fr');
         Table::configureUsing(function (Table $table) {
             $table->defaultNumberLocale('fr');

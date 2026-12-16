@@ -93,6 +93,12 @@ class ApplicationRequest extends FormRequest
             $rules['grad_average'] = 'required|numeric|max:20|min:0';
         }
 
+        if ($pos?->contestType?->has_driving_license && $type !== 'chauffeur') {
+            $rules['driving_license_category'] = 'required|string|max:50';
+            $rules['driving_license_date'] = 'required|date';
+            $rules['driving_license_expiry_date'] = 'required|date|after:driving_license_date';
+        }
+
         return $rules;
     }
 
@@ -187,25 +193,33 @@ class ApplicationRequest extends FormRequest
                 if ($score < $minScore) {
                     $formattedScore = number_format($score, 2);
                     $formattedMin = number_format($minScore, 2);
+                    $profileType = $contestType?->code ?? $pos->type ?? 'cadre';
+                    $scoreField = match (true) {
+                        $profileType === 'nettoyage' => 'grade_6_average',
+                        in_array($profileType, ['commis', 'chauffeur']) => 'grade_9_average',
+                        default => 'bac_average',
+                    };
                     $validator->errors()->add(
-                        'bac_average',
+                        $scoreField,
                         "عذراً، مجموع النقاط المتحصل عليه ({$formattedScore}) دون الحد الأدنى المطلوب لقبول الترشح ({$formattedMin})."
                     );
                 }
 
-                // 3. Check Driving License Seniority (Configurable, default 2 years before reference date)
+                // 3. Check Driving License Seniority (Configurable, against contest closing date)
                 if ($code === '19' || ($pos && $pos->type === 'chauffeur') || ($contestType && $contestType->has_driving_license)) {
                     $licenseDateInput = $this->input('driving_license_date');
                     $minYears = $contestType?->driving_license_min_years ?? 0;
                     if ($licenseDateInput && $minYears > 0) {
-                        $refCarbon = $contestType?->age_reference_date ?? ($contest?->ends_at ?? now());
-                        $licenseCarbon = \Carbon\Carbon::parse($licenseDateInput);
+                        $refCarbon = $contest?->ends_at
+                            ? \Carbon\Carbon::parse($contest->ends_at)->startOfDay()
+                            : now()->startOfDay();
+                        $licenseCarbon = \Carbon\Carbon::parse($licenseDateInput)->startOfDay();
 
                         if ($licenseCarbon->copy()->addYears($minYears)->isAfter($refCarbon)) {
-                            $refFormatted = \Carbon\Carbon::parse($refCarbon)->format('d/m/Y');
+                            $refFormatted = $refCarbon->format('d/m/Y');
                             $validator->errors()->add(
                                 'driving_license_date',
-                                "عذراً، يجب أن يكون المترشح متحصل على رخصة السياقة منذ {$minYears} سنوات على الأقل بتاريخ المرجع ({$refFormatted})."
+                                "عذراً، يجب أن يكون المترشح متحصلاً على رخصة السياقة منذ {$minYears} سنوات على الأقل بتاريخ غلق باب الترشحات ({$refFormatted})."
                             );
                         }
                     }
@@ -218,12 +232,12 @@ class ApplicationRequest extends FormRequest
     {
         return [
             'position.required' => 'حقل الخطة الوظيفية إلزامي.',
-            'position.numeric' => 'قيمة الخطة الوظيفية يجب أن تكون رقمًا.',
+            'position.string' => 'قيمة الخطة الوظيفية غير صالحة.',
             'position.exists' => 'الخطة الوظيفية المختارة غير موجودة.',
 
-            'name.required' => 'حقل الاسم إلزامي.',
-            'name.string' => 'الاسم يجب أن يكون نصاً.',
-            'name.max' => 'الاسم يجب ألا يتجاوز 255 حرفاً.',
+            'name.required' => 'حقل الاسم واللقب إلزامي.',
+            'name.string' => 'الاسم واللقب يجب أن يكون نصاً.',
+            'name.max' => 'الاسم واللقب يجب ألا يتجاوز 255 حرفاً.',
 
             'gender.required' => 'حقل الجنس إلزامي.',
             'gender.string' => 'الجنس يجب أن يكون نصاً.',
@@ -244,9 +258,14 @@ class ApplicationRequest extends FormRequest
             'governorate.string' => 'الولاية يجب أن تكون نصاً.',
             'governorate.max' => 'الولاية يجب ألا تتجاوز 255 حرفاً.',
 
-            'postal_code.required' => 'حقل الرمز البريدي إلزامي.',
-            'postal_code.integer' => 'الرمز البريدي يجب أن يكون رقماً.',
-            'postal_code.digits' => 'الرمز البريدي يجب أن يحتوي على 4 أرقام.',
+            'city.required' => 'حقل المعتمدية إلزامي.',
+            'city.string' => 'المعتمدية يجب أن تكون نصاً.',
+            'city.max' => 'المعتمدية يجب ألا تتجاوز 255 حرفاً.',
+
+            'postal_code.required' => 'حقل الترقيم البريدي إلزامي.',
+            'postal_code.integer' => 'الترقيم البريدي يجب أن يكون رقماً.',
+            'postal_code.numeric' => 'الترقيم البريدي يجب أن يتكون من أرقام فقط.',
+            'postal_code.digits' => 'الترقيم البريدي يجب أن يحتوي على 4 أرقام.',
 
             'cin.required' => 'حقل رقم بطاقة التعريف الوطنية إلزامي.',
             'cin.unique' => 'تم استعمال رقم بطاقة التعريف الوطنية من قبل.',
@@ -262,20 +281,24 @@ class ApplicationRequest extends FormRequest
             'tel.numeric' => 'رقم الهاتف الجوال يجب أن يتكون من أرقام فقط.',
             'tel.digits' => 'رقم الهاتف الجوال يجب أن يتكون من 8 أرقام بالضبط.',
 
-            'grad_average.max' => 'معدل التخرج يجب ألا يتجاوز 20.',
-            'grad_average.min' => 'معدل التخرج يجب ألا يقل عن 0.',
+            'grad_average.max' => 'معدل سنة التخرج يجب ألا يتجاوز 20.',
+            'grad_average.min' => 'معدل سنة التخرج يجب ألا يقل عن 0.',
             'bac_average.min' => 'معدل البكالوريا يجب ألا يقل عن 0.',
             'bac_average.max' => 'معدل البكالوريا يجب ألا يتجاوز 20.',
+
+            'btp_average.numeric' => 'معدل مؤهل التقني المهني يجب أن يكون رقماً.',
+            'btp_average.min' => 'معدل مؤهل التقني المهني يجب ألا يقل عن 0.',
+            'btp_average.max' => 'معدل مؤهل التقني المهني يجب ألا يتجاوز 20.',
 
             'email.required' => 'البريد الإلكتروني إلزامي.',
             'email.email' => 'صيغة البريد الإلكتروني غير صالحة.',
             'email.max' => 'البريد الإلكتروني يجب ألا يتجاوز 255 حرفاً.',
             'email.unique' => 'تم استعمال البريد الإلكتروني من قبل.',
 
-            'degree.string' => 'الشهادة يجب أن تكون نصاً.',
-            'degree.max' => 'الشهادة يجب ألا تتجاوز 255 حرفاً.',
+            'degree.string' => 'الشهادة العلمية يجب أن تكون نصاً.',
+            'degree.max' => 'الشهادة العلمية يجب ألا تتجاوز 255 حرفاً.',
 
-            'specialty.required' => 'الاختصاص إلزامي.',
+            'specialty.required' => 'حقل الاختصاص إلزامي.',
             'specialty.string' => 'الاختصاص يجب أن يكون نصاً.',
             'specialty.max' => 'الاختصاص يجب ألا يتجاوز 255 حرفاً.',
 
@@ -283,6 +306,9 @@ class ApplicationRequest extends FormRequest
             'graduation_year.integer' => 'سنة التخرج يجب أن تكون رقماً.',
             'graduation_year.min' => 'سنة التخرج لا يمكن أن تكون أقل من 1900.',
             'graduation_year.max' => 'سنة التخرج لا يمكن أن تتجاوز 2100.',
+
+            'institution.string' => 'اسم المؤسسة يجب أن يكون نصاً.',
+            'institution.max' => 'اسم المؤسسة يجب ألا يتجاوز 255 حرفاً.',
 
             'equivalence_decision.string' => 'قرار المعادلة يجب أن يكون نصاً.',
             'equivalence_decision.max' => 'قرار المعادلة يجب ألا يتجاوز 255 حرفاً.',
@@ -293,8 +319,41 @@ class ApplicationRequest extends FormRequest
             'bac_average.required' => 'معدل البكالوريا إلزامي.',
             'bac_average.numeric' => 'معدل البكالوريا يجب أن يكون رقماً.',
 
-            'grad_average.required' => 'معدل التخرج إلزامي.',
-            'grad_average.numeric' => 'معدل التخرج يجب أن يكون رقماً.',
+            'grad_average.required' => 'معدل سنة التخرج إلزامي.',
+            'grad_average.numeric' => 'معدل سنة التخرج يجب أن يكون رقماً.',
+
+            'school_level.required' => 'حقل المستوى الدراسي إلزامي.',
+            'school_level.string' => 'المستوى الدراسي يجب أن يكون نصاً.',
+            'school_level.max' => 'المستوى الدراسي يجب ألا يتجاوز 255 حرفاً.',
+
+            'end_school_year.integer' => 'سنة الانقطاع عن الدراسة يجب أن تكون رقماً صحيحاً.',
+            'end_school_year.numeric' => 'سنة الانقطاع عن الدراسة يجب أن تكون رقماً.',
+            'end_school_year.min' => 'سنة الانقطاع عن الدراسة لا يمكن أن تكون أقل من 1950.',
+            'end_school_year.max' => 'سنة الانقطاع عن الدراسة لا يمكن أن تتجاوز 2026.',
+
+            'school_institution.string' => 'اسم المؤسسة التعليمية يجب أن يكون نصاً.',
+            'school_institution.max' => 'اسم المؤسسة التعليمية يجب ألا يتجاوز 255 حرفاً.',
+
+            'grade_9_average.required' => 'معدل السنة التاسعة من التعليم الأساسي إلزامي.',
+            'grade_9_average.numeric' => 'معدل السنة التاسعة من التعليم الأساسي يجب أن يكون رقماً.',
+            'grade_9_average.min' => 'معدل السنة التاسعة من التعليم الأساسي يجب ألا يقل عن 0.',
+            'grade_9_average.max' => 'معدل السنة التاسعة من التعليم الأساسي يجب ألا يتجاوز 20.',
+
+            'grade_6_average.required' => 'معدل السنة السادسة من التعليم الأساسي إلزامي.',
+            'grade_6_average.numeric' => 'معدل السنة السادسة من التعليم الأساسي يجب أن يكون رقماً.',
+            'grade_6_average.min' => 'معدل السنة السادسة من التعليم الأساسي يجب ألا يقل عن 0.',
+            'grade_6_average.max' => 'معدل السنة السادسة من التعليم الأساسي يجب ألا يتجاوز 20.',
+
+            'driving_license_category.required' => 'حقل صنف رخصة السياقة إلزامي.',
+            'driving_license_category.string' => 'صنف رخصة السياقة يجب أن يكون نصاً.',
+            'driving_license_category.max' => 'صنف رخصة السياقة يجب ألا يتجاوز 50 حرفاً.',
+
+            'driving_license_date.required' => 'حقل تاريخ الإصدار / الحصول على رخصة السياقة إلزامي.',
+            'driving_license_date.date' => 'تاريخ الإصدار / الحصول على رخصة السياقة غير صالح.',
+
+            'driving_license_expiry_date.required' => 'حقل تاريخ انتهاء صلاحية رخصة السياقة إلزامي.',
+            'driving_license_expiry_date.date' => 'تاريخ انتهاء صلاحية رخصة السياقة غير صالح.',
+            'driving_license_expiry_date.after' => 'تاريخ انتهاء صلاحية رخصة السياقة يجب أن يكون بعد تاريخ الحصول على الرخصة.',
         ];
     }
 }

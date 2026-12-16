@@ -5,10 +5,25 @@ import { SectionHeader } from './SectionHeader';
 import { Send, Clock, AlertTriangle } from 'lucide-react';
 import { Form, usePage } from '@inertiajs/react';
 import { formatTunisianDate } from '../utils/tunisianDate';
+import { clearArabicInvalidCapture, handleArabicInvalidCapture } from '../utils/arabicValidity';
 
-export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
+export const RecruitmentForm: React.FC<any> = (deadlineDate, positions) => {
     const [data, setData] = useState<CandidateData>(INITIAL_DATA);
     const { errors } = usePage().props;
+    const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
+
+    useEffect(() => {
+        const nextErrors = (errors as Record<string, string>) || {};
+        setServerErrors(nextErrors);
+        if (Object.keys(nextErrors).length > 0) {
+            requestAnimationFrame(() => {
+                const el = document.querySelector('[data-has-error="true"]');
+                if (el) {
+                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            });
+        }
+    }, [errors]);
 
     // Countdown State
     positions = deadlineDate.positions;
@@ -53,6 +68,12 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
     const handleChange = useCallback((e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
         const { name, value } = e.target;
         setData((prev) => ({ ...prev, [name]: value }));
+        setServerErrors((prev) => {
+            if (!prev[name]) return prev;
+            const next = { ...prev };
+            delete next[name];
+            return next;
+        });
     }, []);
 
     const handleGovernorateChange = useCallback((e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -61,6 +82,13 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
             const available = TUNISIAN_DELEGATIONS[gov] || [];
             const newCity = available.includes(prev.city) ? prev.city : '';
             return { ...prev, governorate: gov, city: newCity };
+        });
+        setServerErrors((prev) => {
+            if (!prev.governorate && !prev.city) return prev;
+            const next = { ...prev };
+            delete next.governorate;
+            delete next.city;
+            return next;
         });
     }, []);
 
@@ -141,8 +169,10 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
         const parts = data.driving_license_date.split('-');
         if (parts.length === 3 && parts[0].length === 4) {
             const licenseDate = new Date(data.driving_license_date + 'T00:00:00');
-            const refDateStr = selectedPos.age_reference_date || '2026-01-01';
-            const refDate = new Date(refDateStr + 'T00:00:00');
+            const closingDateStr =
+                deadlineDate.closingDate ||
+                `${deadline.getFullYear()}-${String(deadline.getMonth() + 1).padStart(2, '0')}-${String(deadline.getDate()).padStart(2, '0')}`;
+            const refDate = new Date(closingDateStr + 'T00:00:00');
 
             if (!isNaN(licenseDate.getTime()) && !isNaN(refDate.getTime()) && licenseDate <= refDate) {
                 let years = refDate.getFullYear() - licenseDate.getFullYear();
@@ -163,15 +193,13 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
             }
 
             const minYears = selectedPos.driving_license_min_years != null ? Number(selectedPos.driving_license_min_years) : 0;
-            if (minYears > 0) {
+            if (minYears > 0 && !isNaN(licenseDate.getTime()) && !isNaN(refDate.getTime())) {
                 const yearsAfter = new Date(licenseDate);
                 yearsAfter.setFullYear(yearsAfter.getFullYear() + minYears);
 
                 if (yearsAfter > refDate) {
-                    const refFormatted = selectedPos.age_reference_date
-                        ? new Date(selectedPos.age_reference_date).toLocaleDateString('fr-FR')
-                        : '01/01/2026';
-                    licenseError = `تنبيه هام: يجب أن يكون المترشح متحصل على رخصة السياقة منذ ${minYears} سنوات على الأقل بتاريخ المرجع (${refFormatted}). يُرفض الملف تلقائياً.`;
+                    const refFormatted = refDate.toLocaleDateString('fr-FR');
+                    licenseError = `تنبيه هام: يجب أن يكون المترشح متحصلاً على رخصة السياقة منذ ${minYears} سنوات على الأقل بتاريخ غلق باب الترشحات (${refFormatted}). يُرفض الملف تلقائياً.`;
                 }
             }
         }
@@ -212,7 +240,12 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
 
     return (
 
-        <Form action="/apply" method="POST"
+        <Form
+            action="/apply"
+            method="POST"
+            onInvalidCapture={handleArabicInvalidCapture}
+            onInputCapture={clearArabicInvalidCapture}
+            onChangeCapture={clearArabicInvalidCapture}
             className="bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100 max-w-7xl mx-auto">
             {/* Header */}
             <div className="bg-gradient-to-l from-primary-800 to-primary-600 p-8 text-white text-center">
@@ -275,13 +308,15 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
 
             <div className="p-6 md:p-10 space-y-12">
 
-                {(Object.keys(errors).length > 0 || ageError || scoreError) && (
-                    <div className="mb-4 rounded-lg border border-red-300 bg-red-50 p-4 text-red-800 font-bold">
+                {(Object.keys(serverErrors).length > 0 || ageError || scoreError || licenseError || licenseExpiryError) && (
+                    <div className="mb-4 rounded-lg border-2 border-red-400 bg-red-50 p-4 text-red-800 font-bold shadow-sm">
                         <ul className="list-disc list-inside space-y-1">
-                            {ageError && <li>{ageError}</li>}
-                            {scoreError && <li>{scoreError}</li>}
-                            {Object.entries(errors).map(([key, error]) => (
-                                <li key={key}>{error as string}</li>
+                            {ageError && !serverErrors.birth_date && <li>{ageError}</li>}
+                            {scoreError && !serverErrors.bac_average && !serverErrors.grade_9_average && !serverErrors.grade_6_average && <li>{scoreError}</li>}
+                            {licenseError && !serverErrors.driving_license_date && <li>{licenseError}</li>}
+                            {licenseExpiryError && !serverErrors.driving_license_expiry_date && <li>{licenseExpiryError}</li>}
+                            {Object.entries(serverErrors).map(([key, error]) => (
+                                <li key={key}>{error}</li>
                             ))}
                         </ul>
                     </div>
@@ -290,16 +325,20 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                 {/* Section I: Selection of Position */}
                 <section>
                     <SectionHeader number="I" title="اختيار رمز المناظرة والخطة المطلوبة" />
-                    <div className="bg-amber-50 p-6 rounded-xl border border-amber-200">
-                        <label className="block text-base font-bold text-gray-800 mb-2">
+                    <div
+                        data-has-error={serverErrors.position ? 'true' : undefined}
+                        className={`p-6 rounded-xl border ${serverErrors.position ? 'bg-red-50 border-2 border-red-500 ring-2 ring-red-200' : 'bg-amber-50 border-amber-200'}`}
+                    >
+                        <label className={`block text-base font-bold mb-2 ${serverErrors.position ? 'text-red-700' : 'text-gray-800'}`}>
                             رمز المناظرة المزمع المشاركة فيها (الخطة المطلوبة) <span className="text-red-500">*</span>
                         </label>
                         <select
                             name="position"
+                            data-label="رمز المناظرة"
                             value={data.position}
                             onChange={handleChange}
                             disabled={timeLeft.isExpired}
-                            className="w-full p-3 border rounded-lg text-right text-lg font-bold bg-white outline-none focus:ring-2 focus:ring-amber-500 border-amber-300"
+                            className={`w-full p-3 rounded-lg text-right text-lg font-bold outline-none focus:ring-2 ${serverErrors.position ? 'border-2 border-red-500 bg-white focus:ring-red-500' : 'border border-amber-300 bg-white focus:ring-amber-500'}`}
                             required
                         >
                             <option value="">-- اختر رمز المناظرة --</option>
@@ -313,6 +352,13 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                 );
                             })}
                         </select>
+
+                        {serverErrors.position && (
+                            <div className="mt-2 flex items-start gap-1.5 text-xs text-red-600 font-bold">
+                                <span aria-hidden="true">⚠️</span>
+                                <span>{serverErrors.position}</span>
+                            </div>
+                        )}
 
                         {data.position && (
                             <div className="mt-3 p-3 bg-white rounded border border-amber-200 text-sm text-gray-700">
@@ -339,14 +385,15 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                 required
                                 placeholder="الاسم واللقب كما هو في بطاقة التعريف"
                                 disabled={timeLeft.isExpired}
+                                error={serverErrors.name}
                             />
                         </div>
-                        <div className="md:col-span-4">
-                            <label className="text-sm font-bold text-gray-700 flex items-center gap-2 mb-3">
+                        <div className="md:col-span-4" data-has-error={serverErrors.gender ? 'true' : undefined}>
+                            <label className={`text-sm font-bold flex items-center gap-2 mb-3 ${serverErrors.gender ? 'text-red-700' : 'text-gray-700'}`}>
                                 الجنس <span className="text-red-500">*</span>
                             </label>
                             <div className="flex gap-4">
-                                <label className={`flex-1 flex items-center justify-center gap-2 p-2.5 rounded-lg border cursor-pointer transition-all ${data.gender === 'ذكر' ? 'bg-blue-50 border-blue-500 text-blue-700' : 'border-gray-300 hover:bg-gray-50'}`}>
+                                <label className={`flex-1 flex items-center justify-center gap-2 p-2.5 rounded-lg border cursor-pointer transition-all ${serverErrors.gender ? 'border-2 border-red-500 bg-red-50' : data.gender === 'ذكر' ? 'bg-blue-50 border-blue-500 text-blue-700' : 'border-gray-300 hover:bg-gray-50'}`}>
                                     <input
                                         type="radio"
                                         name="gender"
@@ -358,7 +405,7 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                     />
                                     <span>ذكر</span>
                                 </label>
-                                <label className={`flex-1 flex items-center justify-center gap-2 p-2.5 rounded-lg border cursor-pointer transition-all ${data.gender === 'انثى' ? 'bg-pink-50 border-pink-500 text-pink-700' : 'border-gray-300 hover:bg-gray-50'}`}>
+                                <label className={`flex-1 flex items-center justify-center gap-2 p-2.5 rounded-lg border cursor-pointer transition-all ${serverErrors.gender ? 'border-2 border-red-500 bg-red-50' : data.gender === 'انثى' ? 'bg-pink-50 border-pink-500 text-pink-700' : 'border-gray-300 hover:bg-gray-50'}`}>
                                     <input
                                         type="radio"
                                         name="gender"
@@ -371,6 +418,12 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                     <span>أنثى</span>
                                 </label>
                             </div>
+                            {serverErrors.gender && (
+                                <div className="mt-1.5 flex items-start gap-1.5 text-xs text-red-600 font-bold">
+                                    <span aria-hidden="true">⚠️</span>
+                                    <span>{serverErrors.gender}</span>
+                                </div>
+                            )}
                         </div>
 
                         {/* Row 2: Birth Info */}
@@ -383,17 +436,12 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                 onChange={handleChange}
                                 required
                                 disabled={timeLeft.isExpired}
+                                error={ageError || serverErrors.birth_date || undefined}
                             />
                             {calculatedDetailedAge && (
                                 <div className="mt-1.5 text-xs text-blue-700 bg-blue-50 border border-blue-200 rounded px-2.5 py-1 flex items-center justify-between">
                                     <span>العمر في تاريخ المرجع:</span>
                                     <span className="font-bold font-mono">{calculatedDetailedAge}</span>
-                                </div>
-                            )}
-                            {(ageError || errors.birth_date) && (
-                                <div className="mt-2 p-3 bg-red-50 border border-red-300 rounded-lg text-red-700 text-sm font-bold flex items-center gap-2">
-                                    <AlertTriangle size={18} className="shrink-0 text-red-600" />
-                                    <span>{ageError || (errors.birth_date as string)}</span>
                                 </div>
                             )}
                         </div>
@@ -413,6 +461,7 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                         required
                                         options={TUNISIAN_GOVERNORATES.map(g => ({ value: g, label: g }))}
                                         disabled={timeLeft.isExpired}
+                                        error={serverErrors.governorate}
                                     />
                                 </div>
                                 <div className="md:col-span-3">
@@ -429,6 +478,7 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                                 : []
                                         }
                                         placeholder={data.governorate ? '-- اختر المعتمدية --' : '-- اختر الولاية أولاً --'}
+                                        error={serverErrors.city}
                                     />
                                 </div>
                                 <div className="md:col-span-4">
@@ -440,6 +490,7 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                         required
                                         placeholder="رقم المنزل، اسم النهج، الحي..."
                                         disabled={timeLeft.isExpired}
+                                        error={serverErrors.address}
                                     />
                                 </div>
                                 <div className="md:col-span-2">
@@ -456,6 +507,7 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                         className="tracking-widest font-mono text-center"
                                         dir="ltr"
                                         disabled={timeLeft.isExpired}
+                                        error={serverErrors.postal_code}
                                     />
                                 </div>
                             </div>
@@ -476,6 +528,7 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                 className="tracking-widest font-mono text-left"
                                 dir="ltr"
                                 disabled={timeLeft.isExpired}
+                                error={serverErrors.cin}
                             />
                         </div>
                         <div className="md:col-span-6">
@@ -487,6 +540,7 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                 onChange={handleChange}
                                 required
                                 disabled={timeLeft.isExpired}
+                                error={serverErrors.cin_date}
                             />
                         </div>
 
@@ -505,6 +559,7 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                 className="tracking-widest text-left"
                                 dir="ltr"
                                 disabled={timeLeft.isExpired}
+                                error={serverErrors.tel}
                             />
                         </div>
                         <div className="md:col-span-6">
@@ -519,6 +574,7 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                 className="text-left"
                                 dir="ltr"
                                 disabled={timeLeft.isExpired}
+                                error={serverErrors.email}
                             />
                         </div>
                     </div>
@@ -549,6 +605,7 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                             placeholder="--.--"
                                             required
                                             disabled={timeLeft.isExpired}
+                                            error={serverErrors.bac_average || scoreError || undefined}
                                         />
                                     </div>
                                     <div className="md:col-span-12">
@@ -560,6 +617,7 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                             required
                                             placeholder="الشهادة الوطنية لمهندس / الإجازة الوطنية / الأستاذية..."
                                             disabled={timeLeft.isExpired}
+                                            error={serverErrors.degree}
                                         />
                                     </div>
                                     <div className="md:col-span-8">
@@ -571,6 +629,7 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                             required
                                             placeholder="مثال: هندسة البرمجيات، مالية، إدارة الأعمال..."
                                             disabled={timeLeft.isExpired}
+                                            error={serverErrors.specialty}
                                         />
                                     </div>
                                     <div className="md:col-span-4">
@@ -584,6 +643,7 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                             onChange={handleChange}
                                             required
                                             disabled={timeLeft.isExpired}
+                                            error={serverErrors.graduation_year}
                                         />
                                     </div>
                                     <div className="md:col-span-12">
@@ -594,6 +654,7 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                             onChange={handleChange}
                                             placeholder="اسم الكلية أو المعهد العالي..."
                                             disabled={timeLeft.isExpired}
+                                            error={serverErrors.institution}
                                         />
                                     </div>
                                     <div className="md:col-span-8">
@@ -603,6 +664,7 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                             value={data.equivalence_decision}
                                             onChange={handleChange}
                                             disabled={timeLeft.isExpired}
+                                            error={serverErrors.equivalence_decision}
                                         />
                                     </div>
                                     <div className="md:col-span-4">
@@ -613,6 +675,7 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                             value={data.equivalence_date}
                                             onChange={handleChange}
                                             disabled={timeLeft.isExpired}
+                                            error={serverErrors.equivalence_date}
                                         />
                                     </div>
                                     <div className="md:col-span-12">
@@ -626,6 +689,7 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                             placeholder="--.--"
                                             disabled={timeLeft.isExpired}
                                             required
+                                            error={serverErrors.grad_average || scoreError || undefined}
                                         />
                                     </div>
                                 </>
@@ -647,6 +711,7 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                             placeholder="--.--"
                                             required
                                             disabled={timeLeft.isExpired}
+                                            error={serverErrors.bac_average || serverErrors.btp_average || scoreError || undefined}
                                         />
                                     </div>
                                     <div className="md:col-span-12">
@@ -657,6 +722,7 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                             onChange={handleChange}
                                             required
                                             disabled={timeLeft.isExpired}
+                                            error={serverErrors.degree}
                                         />
                                     </div>
                                     <div className="md:col-span-8">
@@ -667,6 +733,7 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                             onChange={handleChange}
                                             required
                                             disabled={timeLeft.isExpired}
+                                            error={serverErrors.specialty}
                                         />
                                     </div>
                                     <div className="md:col-span-4">
@@ -680,6 +747,7 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                             onChange={handleChange}
                                             required
                                             disabled={timeLeft.isExpired}
+                                            error={serverErrors.graduation_year}
                                         />
                                     </div>
                                     <div className="md:col-span-12">
@@ -690,6 +758,7 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                             onChange={handleChange}
                                             placeholder="اسم مركز التكوين المهني..."
                                             disabled={timeLeft.isExpired}
+                                            error={serverErrors.institution}
                                         />
                                     </div>
                                     <div className="md:col-span-8">
@@ -699,6 +768,7 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                             value={data.equivalence_decision}
                                             onChange={handleChange}
                                             disabled={timeLeft.isExpired}
+                                            error={serverErrors.equivalence_decision}
                                         />
                                     </div>
                                     <div className="md:col-span-4">
@@ -709,6 +779,7 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                             value={data.equivalence_date}
                                             onChange={handleChange}
                                             disabled={timeLeft.isExpired}
+                                            error={serverErrors.equivalence_date}
                                         />
                                     </div>
                                     <div className="md:col-span-12">
@@ -724,6 +795,7 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                             placeholder="--.--"
                                             disabled={timeLeft.isExpired}
                                             required
+                                            error={serverErrors.grad_average || scoreError || undefined}
                                         />
                                     </div>
                                 </>
@@ -742,6 +814,7 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                             options={schoolLevelOptions}
                                             placeholder="-- اختر المستوى الدراسي المقبول --"
                                             disabled={timeLeft.isExpired}
+                                            error={serverErrors.school_level}
                                         />
                                     </div>
                                     <div className="md:col-span-4">
@@ -754,6 +827,7 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                             value={data.end_school_year}
                                             onChange={handleChange}
                                             disabled={timeLeft.isExpired}
+                                            error={serverErrors.end_school_year}
                                         />
                                     </div>
                                     <div className="md:col-span-12">
@@ -764,6 +838,7 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                             onChange={handleChange}
                                             placeholder="اسم المدرسة أو المعهد الثانوي..."
                                             disabled={timeLeft.isExpired}
+                                            error={serverErrors.school_institution}
                                         />
                                     </div>
                                     <div className="md:col-span-12">
@@ -777,6 +852,7 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                             required
                                             placeholder="--.--"
                                             disabled={timeLeft.isExpired}
+                                            error={serverErrors.grade_9_average || serverErrors.bac_average || scoreError || undefined}
                                         />
                                     </div>
                                 </>
@@ -795,6 +871,7 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                             options={schoolLevelOptions}
                                             placeholder="-- اختر المستوى الدراسي المقبول --"
                                             disabled={timeLeft.isExpired}
+                                            error={serverErrors.school_level}
                                         />
                                     </div>
                                     <div className="md:col-span-4">
@@ -807,6 +884,7 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                             value={data.end_school_year}
                                             onChange={handleChange}
                                             disabled={timeLeft.isExpired}
+                                            error={serverErrors.end_school_year}
                                         />
                                     </div>
                                     <div className="md:col-span-12">
@@ -817,6 +895,7 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                             onChange={handleChange}
                                             placeholder="اسم المدرسة أو المعهد الثانوي..."
                                             disabled={timeLeft.isExpired}
+                                            error={serverErrors.school_institution}
                                         />
                                     </div>
                                     <div className="md:col-span-12">
@@ -830,6 +909,7 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                             required
                                             placeholder="--.--"
                                             disabled={timeLeft.isExpired}
+                                            error={serverErrors.grade_9_average || serverErrors.bac_average || scoreError || undefined}
                                         />
                                     </div>
                                 </>
@@ -848,6 +928,7 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                             options={schoolLevelOptions}
                                             placeholder="-- اختر المستوى الدراسي المقبول --"
                                             disabled={timeLeft.isExpired}
+                                            error={serverErrors.school_level}
                                         />
                                     </div>
                                     <div className="md:col-span-4">
@@ -860,6 +941,7 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                             value={data.end_school_year}
                                             onChange={handleChange}
                                             disabled={timeLeft.isExpired}
+                                            error={serverErrors.end_school_year}
                                         />
                                     </div>
                                     <div className="md:col-span-12">
@@ -870,6 +952,7 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                             onChange={handleChange}
                                             placeholder="اسم المدرسة الإبتدائية أو الإعدادية..."
                                             disabled={timeLeft.isExpired}
+                                            error={serverErrors.school_institution}
                                         />
                                     </div>
                                     <div className="md:col-span-12">
@@ -883,15 +966,16 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                             required
                                             placeholder="--.--"
                                             disabled={timeLeft.isExpired}
+                                            error={serverErrors.grade_6_average || serverErrors.bac_average || scoreError || undefined}
                                         />
                                     </div>
                                 </>
                             )}
 
                             {/* DRIVING LICENSE - shown for any profile type when has_driving_license is enabled */}
-                            {selectedPos?.has_driving_license && (
+                            {(selectedPos?.has_driving_license || profileType === 'chauffeur') && (
                                 <>
-                                    <div className="md:col-span-6 bg-blue-50 p-4 rounded-lg border border-blue-200">
+                                    <div className={`md:col-span-6 p-4 rounded-lg border ${serverErrors.driving_license_category ? 'bg-red-50 border-red-400 ring-1 ring-red-200' : 'bg-blue-50 border-blue-200'}`}>
                                         <InputGroup
                                             label="رخصة السياقة"
                                             name="driving_license_category"
@@ -899,9 +983,10 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                             onChange={handleChange}
                                             required
                                             disabled={timeLeft.isExpired}
+                                            error={serverErrors.driving_license_category}
                                         />
                                     </div>
-                                    <div className="md:col-span-6 bg-blue-50 p-4 rounded-lg border border-blue-200">
+                                    <div className={`md:col-span-6 p-4 rounded-lg border ${(licenseError || serverErrors.driving_license_date) ? 'bg-red-50 border-red-400 ring-1 ring-red-200' : 'bg-blue-50 border-blue-200'}`}>
                                         <InputGroup
                                             label="تاريخ الإصدار / الحصول على الرخصة"
                                             name="driving_license_date"
@@ -910,20 +995,16 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                             onChange={handleChange}
                                             required
                                             disabled={timeLeft.isExpired}
+                                            error={licenseError || serverErrors.driving_license_date || undefined}
                                         />
                                         {calculatedDetailedLicenseSeniority && (
                                             <div className="mt-1.5 text-xs text-blue-700 bg-blue-50 border border-blue-200 rounded px-2.5 py-1 flex items-center justify-between">
-                                                <span>أقدمية الرخصة في تاريخ المرجع:</span>
+                                                <span>أقدمية الرخصة في تاريخ غلق الترشحات:</span>
                                                 <span className="font-bold font-mono">{calculatedDetailedLicenseSeniority}</span>
                                             </div>
                                         )}
-                                        {licenseError && (
-                                            <p className="text-red-600 text-xs font-bold mt-2">
-                                                {licenseError}
-                                            </p>
-                                        )}
                                     </div>
-                                    <div className="md:col-span-6 bg-blue-50 p-4 rounded-lg border border-blue-200">
+                                    <div className={`md:col-span-6 p-4 rounded-lg border ${(licenseExpiryError || serverErrors.driving_license_expiry_date) ? 'bg-red-50 border-red-400 ring-1 ring-red-200' : 'bg-blue-50 border-blue-200'}`}>
                                         <InputGroup
                                             label="تاريخ انتهاء صلاحية الرخصة"
                                             name="driving_license_expiry_date"
@@ -932,12 +1013,8 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                                             onChange={handleChange}
                                             required
                                             disabled={timeLeft.isExpired}
+                                            error={licenseExpiryError || serverErrors.driving_license_expiry_date || undefined}
                                         />
-                                        {licenseExpiryError && (
-                                            <p className="text-red-600 text-xs font-bold mt-2">
-                                                {licenseExpiryError}
-                                            </p>
-                                        )}
                                     </div>
                                 </>
                             )}
@@ -945,22 +1022,36 @@ export const RecruitmentForm: React.FC = (deadlineDate, positions) => {
                         </div>
                     )}
                 </section>
-                <div className="md:col-span-12">
-                    <div className="p-4 rounded-lg border border-gray-200 bg-gray-50 flex items-center gap-3">
+                <div className="md:col-span-12" data-has-error={serverErrors.agreement ? 'true' : undefined}>
+                    <div className={`p-4 rounded-lg border flex items-center gap-3 ${serverErrors.agreement ? 'border-2 border-red-500 bg-red-50 ring-2 ring-red-200' : 'border-gray-200 bg-gray-50'}`}>
                         <input
                             type="checkbox"
                             name="agreement"
                             id="agreement"
                             checked={agreed}
-                            onChange={(e) => setAgreed(e.target.checked)}
+                            onChange={(e) => {
+                                setAgreed(e.target.checked);
+                                setServerErrors((prev) => {
+                                    if (!prev.agreement) return prev;
+                                    const next = { ...prev };
+                                    delete next.agreement;
+                                    return next;
+                                });
+                            }}
                             disabled={timeLeft.isExpired}
                             className="w-5 h-5 accent-primary-600"
                         />
-                        <label htmlFor="agreement" className="text-sm font-bold text-gray-700 cursor-pointer">
+                        <label htmlFor="agreement" className={`text-sm font-bold cursor-pointer ${serverErrors.agreement ? 'text-red-700' : 'text-gray-700'}`}>
                             أشهد بصحة البيانات المذكورة أعلاه وأتحمل مسؤوليتي في حالة ثبوت عكس ذلك
                             <span className="text-red-500">*</span>
                         </label>
                     </div>
+                    {serverErrors.agreement && (
+                        <div className="mt-1.5 flex items-start gap-1.5 text-xs text-red-600 font-bold">
+                            <span aria-hidden="true">⚠️</span>
+                            <span>{serverErrors.agreement}</span>
+                        </div>
+                    )}
                 </div>
                 {/* Footer Actions */}
                 <div className="pt-6 border-t border-gray-200 flex flex-col md:flex-row justify-between items-center gap-4">

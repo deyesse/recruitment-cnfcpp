@@ -87,7 +87,7 @@ class Application extends Model
     }
 
     /**
-     * Get driving license seniority at the reference date as a detailed string (years, months, days).
+     * Get driving license seniority at the contest closing date as a detailed string (years, months, days).
      */
     public function getDetailedDrivingLicenseSeniority(): ?string
     {
@@ -95,17 +95,16 @@ class Application extends Model
             return '-';
         }
 
-        $pos = Position::where('code', (string) $this->position)->first();
-        $contestType = $this->contest?->contestType
-            ?? $pos?->contestType
-            ?? ContestType::where('code', $pos?->type ?? 'chauffeur')->first();
+        $contest = $this->contest
+            ?? ($this->contest_id ? Contest::find($this->contest_id) : null)
+            ?? Contest::where('ends_at', '>', now())->first()
+            ?? Contest::latest('ends_at')->first();
 
-        $refDate = $contestType?->age_reference_date
-            ?? ($this->contest?->starts_at ? $this->contest->starts_at->copy()->startOfYear() : null)
-            ?? Carbon::create(2026, 1, 1);
+        $ref = $contest?->ends_at
+            ? Carbon::parse($contest->ends_at)->startOfDay()
+            : Carbon::now()->startOfDay();
 
-        $licenseDate = Carbon::parse($this->driving_license_date);
-        $ref = Carbon::parse($refDate);
+        $licenseDate = Carbon::parse($this->driving_license_date)->startOfDay();
         if ($licenseDate->gt($ref)) {
             return "\u{200F}0 سنة و 0 شهر و 0 يوم";
         }

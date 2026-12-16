@@ -146,7 +146,7 @@
             <!-- I- Personal info -->
             <section className="mb-3">
                 <h2 class="text-sm md:text-base font-extrabold text-slate-900 bg-slate-200/80 px-2.5 py-1 rounded border-r-4 border-slate-900 mb-1.5">
-                    I- الهوية والمعلومات الشخصية
+                    I- المعطيات الشخصية
                 </h2>
                 <table class="doc-table w-full text-right text-xs border border-slate-900">
                     <tbody>
@@ -170,8 +170,8 @@
                             <td class="border border-slate-400 p-1.5 font-mono text-slate-950">{{ $data['cin_date'] ?? '-' }}</td>
                         </tr>
                         <tr>
-                            <th class="bg-slate-100 font-bold border border-slate-400 p-1.5 text-slate-900">تاريخ الولادة (العمر)</th>
-                            <td class="border border-slate-400 p-1.5 font-mono text-slate-950">{{ $data['birth_date'] ?? '-' }}@if(!empty($data['age'])) ({{ $data['age'] }})@endif</td>
+                            <th class="bg-slate-100 font-bold border border-slate-400 p-1.5 text-slate-900">تاريخ الولادة</th>
+                            <td class="border border-slate-400 p-1.5 font-mono text-slate-950">{{ $data['birth_date'] ?? '-' }}</td>
                             <th class="bg-slate-100 font-bold border border-slate-400 p-1.5 text-slate-900">رقم الهاتف</th>
                             <td class="border border-slate-400 p-1.5 font-mono font-bold text-slate-950">{{ $data['tel'] ?? '-' }}</td>
                         </tr>
@@ -216,7 +216,7 @@
                 </section>
                 <section class="mb-3">
                     <h2 class="text-sm md:text-base font-extrabold text-slate-900 bg-slate-200/80 px-2.5 py-1 rounded border-r-4 border-slate-900 mb-1.5">
-                        III- المعدلات المطلوبة ومقياس الفرز الأولي
+                        III- المعدلات المصرح بها
                     </h2>
                     <table class="doc-table w-full text-right text-xs border border-slate-900">
                         <tbody>
@@ -225,12 +225,6 @@
                                 <td class="w-[28%] border border-slate-400 p-1.5 font-mono font-bold text-slate-950">{{ $data['bac_average'] ?? '-' }}</td>
                                 <th class="w-[22%] bg-slate-100 font-bold border border-slate-400 p-1.5 text-slate-900">معدل سنة التخرج</th>
                                 <td class="w-[28%] border border-slate-400 p-1.5 font-mono font-bold text-slate-950">{{ $data['grad_average'] ?? '-' }}</td>
-                            </tr>
-                            <tr>
-                                <th class="bg-slate-100 font-bold border border-slate-400 p-1.5 text-slate-900">صيغة الفرز الأولي (مجموع النقاط)</th>
-                                <td colspan="3" class="border border-slate-400 p-1.5 text-slate-950">
-                                    <span class="font-semibold">(معدل البكالوريا × 60%) + (معدل سنة التخرج × 40%)</span>
-                                </td>
                             </tr>
                         </tbody>
                     </table>
@@ -259,7 +253,7 @@
                 </section>
                 <section class="mb-3">
                     <h2 class="text-sm md:text-base font-extrabold text-slate-900 bg-slate-200/80 px-2.5 py-1 rounded border-r-4 border-slate-900 mb-1.5">
-                        III- المعدلات المطلوبة ومقياس الفرز الأولي
+                        III- المعدلات المصرح بها
                     </h2>
                     <table class="doc-table w-full text-right text-xs border border-slate-900">
                         <tbody>
@@ -268,12 +262,6 @@
                                 <td class="w-[28%] border border-slate-400 p-1.5 font-mono font-bold text-slate-950">{{ $data['btp_average'] ?? ($data['bac_average'] ?? '-') }}</td>
                                 <th class="w-[22%] bg-slate-100 font-bold border border-slate-400 p-1.5 text-slate-900">معدل سنة التخرج</th>
                                 <td class="w-[28%] border border-slate-400 p-1.5 font-mono font-bold text-slate-950">{{ $data['grad_average'] ?? '-' }}</td>
-                            </tr>
-                            <tr>
-                                <th class="bg-slate-100 font-bold border border-slate-400 p-1.5 text-slate-900">صيغة الفرز الأولي (مجموع النقاط)</th>
-                                <td colspan="3" class="border border-slate-400 p-1.5 text-slate-950">
-                                    <span class="font-semibold">(معدل البكالوريا أو مؤهل التقني المهني × 40%) + (معدل سنة التخرج × 60%)</span>
-                                </td>
                             </tr>
                         </tbody>
                     </table>
@@ -294,19 +282,13 @@
                 </section>
                 <section class="mb-3">
                     <h2 class="text-sm md:text-base font-extrabold text-slate-900 bg-slate-200/80 px-2.5 py-1 rounded border-r-4 border-slate-900 mb-1.5">
-                        III- النتائج ومقياس الفرز الأولي
+                        III- المعدلات المصرح بها
                     </h2>
                     <table class="doc-table w-full text-right text-xs border border-slate-900">
                         <tbody>
                             <tr>
                                 <th class="w-[22%] bg-slate-100 font-bold border border-slate-400 p-1.5 text-slate-900">معدل السنة التاسعة أساسي</th>
                                 <td colspan="3" class="border border-slate-400 p-1.5 font-mono font-bold text-slate-950">{{ $data['grade_9_average'] ?? '-' }}</td>
-                            </tr>
-                            <tr>
-                                <th class="bg-slate-100 font-bold border border-slate-400 p-1.5 text-slate-900">صيغة الفرز الأولي (مجموع النقاط)</th>
-                                <td colspan="3" class="border border-slate-400 p-1.5 text-slate-900">
-                                    معدل السنة التاسعة من التعليم الأساسي + 1 نقطة عن كل سنة دراسية تفوق المستوى الأدنى المطلوب (في حدود 4 سنوات كحد أقصى).
-                                </td>
                             </tr>
                         </tbody>
                     </table>
@@ -325,8 +307,8 @@
                             <tr>
                                 <th class="bg-slate-100 font-bold border border-slate-400 p-1.5 text-slate-900">صنف رخصة السياقة</th>
                                 <td class="border border-slate-400 p-1.5 font-bold text-slate-950">{{ $data['driving_license_category'] ?? 'صنف ب (B)' }}</td>
-                                <th class="bg-slate-100 font-bold border border-slate-400 p-1.5 text-slate-900">تاريخ الحصول عليها (الأقدمية)</th>
-                                <td class="border border-slate-400 p-1.5 font-mono text-slate-950">{{ $data['driving_license_date'] ?? '-' }}@if(!empty($data['driving_license_seniority'])) ({{ $data['driving_license_seniority'] }})@endif</td>
+                                <th class="bg-slate-100 font-bold border border-slate-400 p-1.5 text-slate-900">تاريخ الحصول عليها</th>
+                                <td class="border border-slate-400 p-1.5 font-mono text-slate-950">{{ $data['driving_license_date'] ?? '-' }}</td>
                             </tr>
                             <tr>
                                 <th class="bg-slate-100 font-bold border border-slate-400 p-1.5 text-slate-900">تاريخ انتهاء صلاحية الرخصة</th>
@@ -337,19 +319,13 @@
                 </section>
                 <section class="mb-3">
                     <h2 class="text-sm md:text-base font-extrabold text-slate-900 bg-slate-200/80 px-2.5 py-1 rounded border-r-4 border-slate-900 mb-1.5">
-                        III- النتائج ومقياس الفرز الأولي
+                        III- المعدلات المصرح بها
                     </h2>
                     <table class="doc-table w-full text-right text-xs border border-slate-900">
                         <tbody>
                             <tr>
                                 <th class="w-[22%] bg-slate-100 font-bold border border-slate-400 p-1.5 text-slate-900">معدل السنة التاسعة أساسي</th>
                                 <td colspan="3" class="border border-slate-400 p-1.5 font-mono font-bold text-slate-950">{{ $data['grade_9_average'] ?? '-' }}</td>
-                            </tr>
-                            <tr>
-                                <th class="bg-slate-100 font-bold border border-slate-400 p-1.5 text-slate-900">صيغة الفرز الأولي (مجموع النقاط)</th>
-                                <td colspan="3" class="border border-slate-400 p-1.5 text-slate-900">
-                                    معدل السنة التاسعة من التعليم الأساسي + 1 نقطة عن كل سنة دراسية تفوق المستوى الأدنى المطلوب.
-                                </td>
                             </tr>
                         </tbody>
                     </table>
@@ -370,19 +346,13 @@
                 </section>
                 <section class="mb-3">
                     <h2 class="text-sm md:text-base font-extrabold text-slate-900 bg-slate-200/80 px-2.5 py-1 rounded border-r-4 border-slate-900 mb-1.5">
-                        III- النتائج ومقياس الفرز الأولي
+                        III- المعدلات المصرح بها
                     </h2>
                     <table class="doc-table w-full text-right text-xs border border-slate-900">
                         <tbody>
                             <tr>
                                 <th class="w-[22%] bg-slate-100 font-bold border border-slate-400 p-1.5 text-slate-900">معدل السنة السادسة أساسي</th>
                                 <td colspan="3" class="border border-slate-400 p-1.5 font-mono font-bold text-slate-950">{{ $data['grade_6_average'] ?? '-' }}</td>
-                            </tr>
-                            <tr>
-                                <th class="bg-slate-100 font-bold border border-slate-400 p-1.5 text-slate-900">صيغة الفرز الأولي (مجموع النقاط)</th>
-                                <td colspan="3" class="border border-slate-400 p-1.5 text-slate-900">
-                                    معدل السنة السادسة أساسي + 1 نقطة عن كل سنة دراسية تفوق المستوى الأدنى المطلوب (في حدود 3 سنوات كحد أقصى).
-                                </td>
                             </tr>
                         </tbody>
                     </table>

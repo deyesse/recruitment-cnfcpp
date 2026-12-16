@@ -58,8 +58,11 @@ export const InputGroup: React.FC<InputGroupProps> = ({
     };
 
     return (
-        <div className={`flex flex-col gap-2 mb-4 ${fullWidth ? 'w-full' : ''} ${className}`}>
-            <label className="text-sm font-bold text-gray-700 flex items-center gap-2">
+        <div
+            data-has-error={error ? 'true' : undefined}
+            className={`flex flex-col gap-2 mb-4 ${fullWidth ? 'w-full' : ''} ${className}`}
+        >
+            <label className={`text-sm font-bold flex items-center gap-2 ${error ? 'text-red-700' : 'text-gray-700'}`}>
                 {label}
                 {required && <span className="text-red-500">*</span>}
             </label>
@@ -70,18 +73,25 @@ export const InputGroup: React.FC<InputGroupProps> = ({
                 onChange={handleInputChange}
                 disabled={disabled}
                 required={required}
+                data-label={label}
                 className={`
-          w-full px-4 py-2.5 rounded-lg border
-          bg-white text-gray-900 placeholder-gray-400
-          focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent
+          w-full px-4 py-2.5 rounded-lg
+          focus:outline-none focus:ring-2 focus:border-transparent
           transition-all duration-200
-          ${error ? 'border-red-500 ring-1 ring-red-500' : 'border-gray-300'}
+          ${error
+              ? 'border-2 border-red-500 bg-red-50/60 text-red-950 placeholder-red-300 ring-2 ring-red-200 focus:ring-red-500 focus:border-red-500'
+              : 'border border-gray-300 bg-white text-gray-900 placeholder-gray-400 focus:ring-primary-500'}
           disabled:bg-gray-100 disabled:text-gray-500
         `}
                 {...props}
             />
             {helperText && <p className="text-xs text-gray-500">{helperText}</p>}
-            {error && <span className="text-xs text-red-500 font-medium">{error}</span>}
+            {error && (
+                <div className="flex items-start gap-1.5 text-xs text-red-600 font-bold mt-0.5">
+                    <span aria-hidden="true">⚠️</span>
+                    <span>{error}</span>
+                </div>
+            )}
         </div>
     );
 };
@@ -111,6 +121,27 @@ const FormattedDateInput: React.FC<FormattedDateInputProps> = ({
     disabled = false,
     required = false,
 }) => {
+    const isValidCalendarDate = (ddmmyyyy: string): boolean => {
+        if (!/^\d{2}\/\d{2}\/\d{4}$/.test(ddmmyyyy)) return false;
+        const [dStr, mStr, yStr] = ddmmyyyy.split('/');
+        const day = parseInt(dStr, 10);
+        const month = parseInt(mStr, 10);
+        const year = parseInt(yStr, 10);
+        if (month < 1 || month > 12 || year < 1900 || year > 2100) return false;
+        const testDate = new Date(year, month - 1, day);
+        return (
+            testDate.getFullYear() === year &&
+            testDate.getMonth() === month - 1 &&
+            testDate.getDate() === day
+        );
+    };
+
+    const isValidIso = (iso: string): boolean => {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false;
+        const [y, m, d] = iso.split('-');
+        return isValidCalendarDate(`${d}/${m}/${y}`);
+    };
+
     // Convert YYYY-MM-DD to DD/MM/YYYY for display
     const isoToDisplay = (iso: string): string => {
         if (!iso) return '';
@@ -123,14 +154,12 @@ const FormattedDateInput: React.FC<FormattedDateInputProps> = ({
 
     // Convert DD/MM/YYYY to YYYY-MM-DD for form state
     const displayToIso = (display: string): string => {
+        if (!isValidCalendarDate(display)) return '';
         const parts = display.split('/');
-        if (parts.length === 3 && parts[2].length === 4) {
-            const day = parts[0].padStart(2, '0');
-            const month = parts[1].padStart(2, '0');
-            const year = parts[2];
-            return `${year}-${month}-${day}`;
-        }
-        return '';
+        const day = parts[0].padStart(2, '0');
+        const month = parts[1].padStart(2, '0');
+        const year = parts[2];
+        return `${year}-${month}-${day}`;
     };
 
     const [displayVal, setDisplayVal] = useState<string>(() => isoToDisplay(value));
@@ -138,6 +167,12 @@ const FormattedDateInput: React.FC<FormattedDateInputProps> = ({
     useEffect(() => {
         setDisplayVal(isoToDisplay(value));
     }, [value]);
+
+    const localDateError =
+        displayVal.length === 10 && !isValidCalendarDate(displayVal)
+            ? 'التاريخ المدخل غير صالح (يرجى إدخال تاريخ صحيح بصيغة يوم/شهر/سنة).'
+            : undefined;
+    const effectiveError = error || localDateError;
 
     const handleTextChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         let input = e.target.value.replace(/\D/g, ''); // digits only
@@ -153,11 +188,12 @@ const FormattedDateInput: React.FC<FormattedDateInputProps> = ({
         setDisplayVal(formatted);
 
         const iso = displayToIso(formatted);
+        const emittedValue = formatted === '' ? '' : (iso || formatted);
         if (onChange) {
             const syntheticEvent = {
                 target: {
                     name,
-                    value: iso,
+                    value: emittedValue,
                 },
             } as unknown as React.ChangeEvent<HTMLInputElement>;
             onChange(syntheticEvent);
@@ -173,8 +209,11 @@ const FormattedDateInput: React.FC<FormattedDateInputProps> = ({
     };
 
     return (
-        <div className={`flex flex-col gap-2 mb-4 ${fullWidth ? 'w-full' : ''} ${className}`}>
-            <label className="text-sm font-bold text-gray-700 flex items-center gap-2">
+        <div
+            data-has-error={effectiveError ? 'true' : undefined}
+            className={`flex flex-col gap-2 mb-4 ${fullWidth ? 'w-full' : ''} ${className}`}
+        >
+            <label className={`text-sm font-bold flex items-center gap-2 ${effectiveError ? 'text-red-700' : 'text-gray-700'}`}>
                 {label}
                 {required && <span className="text-red-500">*</span>}
             </label>
@@ -187,20 +226,23 @@ const FormattedDateInput: React.FC<FormattedDateInputProps> = ({
                     onChange={handleTextChange}
                     maxLength={10}
                     disabled={disabled}
+                    required={required}
+                    data-label={label}
                     dir="ltr"
                     className={`
-                        w-full px-4 py-2.5 rounded-lg border text-left font-mono tracking-widest
-                        bg-white text-gray-900 placeholder-gray-400
-                        focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent
+                        w-full px-4 py-2.5 rounded-lg text-left font-mono tracking-widest
+                        focus:outline-none focus:ring-2 focus:border-transparent
                         transition-all duration-200
-                        ${error ? 'border-red-500 ring-1 ring-red-500' : 'border-gray-300'}
+                        ${effectiveError
+                            ? 'border-2 border-red-500 bg-red-50/60 text-red-950 placeholder-red-300 ring-2 ring-red-200 focus:ring-red-500 focus:border-red-500'
+                            : 'border border-gray-300 bg-white text-gray-900 placeholder-gray-400 focus:ring-primary-500'}
                         disabled:bg-gray-100 disabled:text-gray-500
                     `}
                 />
                 <input
                     type="date"
                     id={`native-picker-${name}`}
-                    value={value}
+                    value={isValidIso(value) ? value : ''}
                     onChange={handleNativeChange}
                     disabled={disabled}
                     className="sr-only"
@@ -226,7 +268,12 @@ const FormattedDateInput: React.FC<FormattedDateInputProps> = ({
                 </button>
             </div>
             {helperText && <p className="text-xs text-gray-500">{helperText}</p>}
-            {error && <span className="text-xs text-red-500 font-medium">{error}</span>}
+            {effectiveError && (
+                <div className="flex items-start gap-1.5 text-xs text-red-600 font-bold mt-0.5">
+                    <span aria-hidden="true">⚠️</span>
+                    <span>{effectiveError}</span>
+                </div>
+            )}
         </div>
     );
 };
@@ -247,17 +294,23 @@ export const SelectGroup: React.FC<SelectGroupProps> = ({
     ...props
 }) => {
     return (
-        <div className={`flex flex-col gap-2 mb-4 w-full ${className}`}>
-            <label className="text-sm font-bold text-gray-700 flex items-center gap-2">
+        <div
+            data-has-error={error ? 'true' : undefined}
+            className={`flex flex-col gap-2 mb-4 w-full ${className}`}
+        >
+            <label className={`text-sm font-bold flex items-center gap-2 ${error ? 'text-red-700' : 'text-gray-700'}`}>
                 {label}
                 {props.required && <span className="text-red-500">*</span>}
             </label>
             <select
+                data-label={label}
                 className={`
-          w-full px-4 py-2.5 rounded-lg border bg-white text-gray-900
-          focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent
+          w-full px-4 py-2.5 rounded-lg
+          focus:outline-none focus:ring-2 focus:border-transparent
           transition-all duration-200
-          ${error ? 'border-red-500 ring-1 ring-red-500' : 'border-gray-300'}
+          ${error
+              ? 'border-2 border-red-500 bg-red-50/60 text-red-950 ring-2 ring-red-200 focus:ring-red-500 focus:border-red-500'
+              : 'border border-gray-300 bg-white text-gray-900 focus:ring-primary-500'}
         `}
                 {...props}
             >
@@ -268,7 +321,12 @@ export const SelectGroup: React.FC<SelectGroupProps> = ({
                     </option>
                 ))}
             </select>
-            {error && <span className="text-xs text-red-500 font-medium">{error}</span>}
+            {error && (
+                <div className="flex items-start gap-1.5 text-xs text-red-600 font-bold mt-0.5">
+                    <span aria-hidden="true">⚠️</span>
+                    <span>{error}</span>
+                </div>
+            )}
         </div>
     );
 };

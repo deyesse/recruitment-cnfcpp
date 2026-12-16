@@ -1,8 +1,10 @@
 import { Head, useForm, usePage } from '@inertiajs/react';
 import { RecruitmentForm } from '@/components/recruitment-form';
+import { clearArabicInvalidCapture, handleArabicInvalidCapture } from '@/utils/arabicValidity';
 
 export default function Welcome({
     deadline,
+    closingDate,
     currentlyRecruiting,
     degrees,
     positions,
@@ -12,6 +14,7 @@ export default function Welcome({
     isTestUnlocked = false,
 }: {
     deadline: string;
+    closingDate?: string;
     currentlyRecruiting: boolean;
     degrees?: any;
     positions?: any;
@@ -47,19 +50,25 @@ export default function Welcome({
                                 🧪
                             </div>
                             <h2 className="text-2xl font-bold text-gray-900 mb-2">
-                                وضع الاختبار مفعّل (Mode Test)
+                                وضع الاختبار مفعّل
                             </h2>
                             <p className="text-sm text-gray-600 mb-6 leading-relaxed">
                                 هذه المنظومة حالياً في وضع التجربة والتدقيق قبل الإطلاق الرسمي. لإمكانية الوصول وإيداع مطالب تجريبية، يرجى إدخال رمز الدخول المطلوب.
                             </p>
 
-                            <form onSubmit={handleUnlock} className="space-y-4 text-right">
+                            <form
+                                onSubmit={handleUnlock}
+                                onInvalidCapture={handleArabicInvalidCapture}
+                                onInputCapture={clearArabicInvalidCapture}
+                                className="space-y-4 text-right"
+                            >
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                                        رمز الدخول للاختبار (Code de Test) <span className="text-red-500">*</span>
+                                        رمز الدخول للاختبار <span className="text-red-500">*</span>
                                     </label>
                                     <input
                                         type="password"
+                                        data-label="رمز الدخول للاختبار"
                                         value={data.test_code}
                                         onChange={(e) => setData('test_code', e.target.value)}
                                         placeholder="أدخل رمز الاختبار هنا..."
@@ -94,13 +103,14 @@ export default function Welcome({
                                             <p className="text-xs text-amber-700">المطالب المودعة حالياً هي مطالب تجريبية وافتراضية للتدقيق.</p>
                                         </div>
                                     </div>
-                                    <span className="bg-amber-200 text-amber-800 text-xs px-3 py-1 rounded-full font-bold">Mode Test</span>
+                                    <span className="bg-amber-200 text-amber-800 text-xs px-3 py-1 rounded-full font-bold">وضع الاختبار</span>
                                 </div>
                             )}
 
                             <RecruitmentForm
                                 positions={positions}
                                 deadlineDate={deadline}
+                                closingDate={closingDate}
                                 degrees={degrees}
                                 contestName={contestName}
                                 showScore={showScore}

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Head, Form, usePage } from '@inertiajs/react';
 import { Printer, ArrowRight, AlertCircle, Calendar, Phone, CreditCard } from 'lucide-react';
+import { clearArabicInvalidCapture, handleArabicInvalidCapture } from '@/utils/arabicValidity';
 
 export default function Reprint() {
     const { errors, footerText } = usePage().props as any;
@@ -62,10 +63,16 @@ export default function Reprint() {
                         </div>
                     )}
 
-                    <Form action="/reprint" method="POST" className="space-y-6">
+                    <Form
+                        action="/reprint"
+                        method="POST"
+                        onInvalidCapture={handleArabicInvalidCapture}
+                        onInputCapture={clearArabicInvalidCapture}
+                        className="space-y-6"
+                    >
                         {/* Field 1: CIN */}
                         <div>
-                            <label htmlFor="cin" className="block text-sm font-bold text-slate-700 mb-1.5">
+                            <label htmlFor="cin" className={`block text-sm font-bold mb-1.5 ${errors.cin ? 'text-red-700' : 'text-slate-700'}`}>
                                 رقم بطاقة التعريف الوطنية <span className="text-red-500">*</span>
                             </label>
                             <div className="relative rounded-xl shadow-sm">
@@ -77,20 +84,25 @@ export default function Reprint() {
                                     name="cin"
                                     type="tel"
                                     required
+                                    data-label="رقم بطاقة التعريف الوطنية"
                                     maxLength={8}
                                     value={data.cin}
                                     onChange={handleChange}
                                     placeholder="XXXXXXXX"
-                                    className="block w-full pr-10 pl-3 py-3 border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-teal-600 font-mono tracking-widest text-lg"
+                                    className={`block w-full pr-10 pl-3 py-3 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 font-mono tracking-widest text-lg ${errors.cin ? 'border-2 border-red-500 bg-red-50/60 ring-2 ring-red-200 focus:ring-red-500 focus:border-red-500' : 'border border-slate-300 focus:ring-teal-600 focus:border-teal-600'}`}
                                     dir="ltr"
                                 />
                             </div>
-                            <span className="text-[11px] text-slate-500 mt-1 block">يتكون من 8 أرقام</span>
+                            {errors.cin ? (
+                                <p className="text-xs text-red-600 font-bold mt-1.5">⚠️ {errors.cin as string}</p>
+                            ) : (
+                                <span className="text-[11px] text-slate-500 mt-1 block">يتكون من 8 أرقام</span>
+                            )}
                         </div>
 
                         {/* Field 2: Phone */}
                         <div>
-                            <label htmlFor="tel" className="block text-sm font-bold text-slate-700 mb-1.5">
+                            <label htmlFor="tel" className={`block text-sm font-bold mb-1.5 ${errors.tel ? 'text-red-700' : 'text-slate-700'}`}>
                                 رقم الهاتف الجوال <span className="text-red-500">*</span>
                             </label>
                             <div className="relative rounded-xl shadow-sm">
@@ -102,20 +114,25 @@ export default function Reprint() {
                                     name="tel"
                                     type="tel"
                                     required
+                                    data-label="رقم الهاتف الجوال"
                                     maxLength={8}
                                     value={data.tel}
                                     onChange={handleChange}
                                     placeholder="XXXXXXXX"
-                                    className="block w-full pr-10 pl-3 py-3 border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-teal-600 font-mono tracking-widest text-lg"
+                                    className={`block w-full pr-10 pl-3 py-3 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 font-mono tracking-widest text-lg ${errors.tel ? 'border-2 border-red-500 bg-red-50/60 ring-2 ring-red-200 focus:ring-red-500 focus:border-red-500' : 'border border-slate-300 focus:ring-teal-600 focus:border-teal-600'}`}
                                     dir="ltr"
                                 />
                             </div>
-                            <span className="text-[11px] text-slate-500 mt-1 block">رقم الهاتف المسجل عند الترشح</span>
+                            {errors.tel ? (
+                                <p className="text-xs text-red-600 font-bold mt-1.5">⚠️ {errors.tel as string}</p>
+                            ) : (
+                                <span className="text-[11px] text-slate-500 mt-1 block">رقم الهاتف المسجل عند الترشح</span>
+                            )}
                         </div>
 
                         {/* Field 3: Registration Date (French format JJ/MM/AAAA) */}
                         <div>
-                            <label htmlFor="registration_date" className="block text-sm font-bold text-slate-700 mb-1.5">
+                            <label htmlFor="registration_date" className={`block text-sm font-bold mb-1.5 ${errors.registration_date ? 'text-red-700' : 'text-slate-700'}`}>
                                 تاريخ التسجيل <span className="text-red-500">*</span>
                             </label>
                             <div className="relative rounded-xl shadow-sm flex items-center">
@@ -127,6 +144,7 @@ export default function Reprint() {
                                     name="registration_date"
                                     type="text"
                                     required
+                                    data-label="تاريخ التسجيل"
                                     value={data.registration_date}
                                     onChange={(e) => {
                                         let val = e.target.value.replace(/[^\d/]/g, '');
@@ -141,7 +159,7 @@ export default function Reprint() {
                                         }
                                     }}
                                     placeholder="JJ/MM/AAAA"
-                                    className="block w-full pr-10 pl-10 py-3 border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-teal-600 font-mono text-center tracking-wider text-base"
+                                    className={`block w-full pr-10 pl-10 py-3 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 font-mono text-center tracking-wider text-base ${errors.registration_date ? 'border-2 border-red-500 bg-red-50/60 ring-2 ring-red-200 focus:ring-red-500 focus:border-red-500' : 'border border-slate-300 focus:ring-teal-600 focus:border-teal-600'}`}
                                     dir="ltr"
                                 />
                                 <input
@@ -157,7 +175,11 @@ export default function Reprint() {
                                     title="اختر التاريخ من التقويم"
                                 />
                             </div>
-                            <span className="text-[11px] text-slate-500 mt-1 block">التاريخ بالشكل الفرنسي: اليوم/الشهر/السنة (مثال: 09/08/2026)</span>
+                            {errors.registration_date ? (
+                                <p className="text-xs text-red-600 font-bold mt-1.5">⚠️ {errors.registration_date as string}</p>
+                            ) : (
+                                <span className="text-[11px] text-slate-500 mt-1 block">التاريخ بالشكل الفرنسي: اليوم/الشهر/السنة (مثال: 09/08/2026)</span>
+                            )}
                         </div>
 
                         {/* Submit Button */}
