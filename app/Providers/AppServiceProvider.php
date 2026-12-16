@@ -3,6 +3,9 @@
 namespace App\Providers;
 
 use App\Support\SecurityAudit;
+use Carbon\Carbon;
+use Carbon\Translator as CarbonTranslator;
+use Filament\Schemas\Schema;
 use Filament\Tables\Table;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Lockout;
@@ -32,8 +35,25 @@ class AppServiceProvider extends ServiceProvider
     {
         App::setLocale('ar');
         Number::useLocale('fr');
+
+        // Use Tunisian Arabic month names (جانفي، فيفري، مارس، أفريل، ماي، جوان، جويلية، أوت...) globally in Carbon
+        $tunisianMonths = ['جانفي', 'فيفري', 'مارس', 'أفريل', 'ماي', 'جوان', 'جويلية', 'أوت', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+        Carbon::setLocale('ar_TN');
+        CarbonTranslator::get('ar')->setTranslations([
+            'months' => $tunisianMonths,
+            'months_standalone' => $tunisianMonths,
+            'months_short' => $tunisianMonths,
+        ]);
+
         Table::configureUsing(function (Table $table) {
-            $table->defaultNumberLocale('fr');
+            $table->defaultNumberLocale('fr')
+                ->defaultDateDisplayFormat('j F Y')
+                ->defaultDateTimeDisplayFormat('j F Y H:i:s');
+        });
+
+        Schema::configureUsing(function (Schema $schema) {
+            $schema->defaultDateDisplayFormat('j F Y')
+                ->defaultDateTimeDisplayFormat('j F Y H:i:s');
         });
 
         RateLimiter::for('apply', function (Request $request) {
