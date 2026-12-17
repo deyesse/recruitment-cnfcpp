@@ -285,7 +285,7 @@
 
             <div>
                 <a
-                    href="/reprint"
+                    href="{{ route('admin.applications.print', $app) }}"
                     target="_blank"
                     style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 12px; font-weight: 700; color: #475569; text-decoration: none;"
                 >

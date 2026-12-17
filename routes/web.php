@@ -224,6 +224,32 @@ Route::post('/reprint', function (\Illuminate\Http\Request $request) {
         ]);
     }
 
+    $data = buildApplicationPresentationData($app);
+
+    return Redirect::to('/success')->with(['data' => $data]);
+})->middleware('throttle:reprint');
+
+Route::get('/admin/applications/{application}/print', function (\App\Models\Application $application) {
+    $user = auth()->user();
+    abort_unless(
+        $user && $user->canAccessPanel(\Filament\Facades\Filament::getPanel('admin')) && $user->can('view', $application),
+        403
+    );
+
+    \App\Support\SecurityAudit::log('admin_application_printed', [
+        'application_id' => $application->id,
+    ]);
+
+    return Inertia::render('success', [
+        'data' => buildApplicationPresentationData($application),
+    ]);
+})
+    ->middleware([\Filament\Http\Middleware\Authenticate::class, \Filament\Auth\MultiFactor\Http\Middleware\EnsureMultiFactorAuthenticationIsEnabled::class])
+    ->name('admin.applications.print');
+
+if (! function_exists('buildApplicationPresentationData')) {
+function buildApplicationPresentationData(\App\Models\Application $app): array
+{
     $posName = $app->position_name
         ?? Position::where('code', (string) $app->position)->first()?->name
         ?? '';
@@ -231,10 +257,9 @@ Route::post('/reprint', function (\Illuminate\Http\Request $request) {
     $contest = $app->contest ?? \App\Models\Contest::find($app->contest_id) ?? \App\Models\Contest::latest()->first();
     $contestName = $contest?->name ?? '';
     $showScore = (bool) ($contest?->show_score ?? true);
+    $positionForPrint = Position::where('code', (string) $app->position)->with('contestType')->first();
 
-    $positionForReprint = Position::where('code', (string) $app->position)->with('contestType')->first();
-
-    $data = [
+    return [
         'id' => $app->id,
         'contest_name' => $contestName,
         'show_score' => $showScore,
@@ -243,9 +268,9 @@ Route::post('/reprint', function (\Illuminate\Http\Request $request) {
         'logo_url' => $contest?->logo_path ? asset('storage/' . $contest->logo_path) : asset('cnfcpp.png'),
         'position' => (string) $app->position,
         'position_name' => $posName,
-        'position_type' => $positionForReprint?->contestType?->code ?? $positionForReprint?->type ?? 'cadre',
-        'base_average_field' => $positionForReprint?->contestType?->base_average_field ?? 'bac_average',
-        'min_score' => $positionForReprint?->contestType?->min_score ?? 12.0,
+        'position_type' => $positionForPrint?->contestType?->code ?? $positionForPrint?->type ?? 'cadre',
+        'base_average_field' => $positionForPrint?->contestType?->base_average_field ?? 'bac_average',
+        'min_score' => $positionForPrint?->contestType?->min_score ?? 12.0,
         'name' => $app->name,
         'gender' => $app->gender,
         'birth_date' => $app->birth_date?->format('d/m/Y'),
@@ -282,7 +307,6 @@ Route::post('/reprint', function (\Illuminate\Http\Request $request) {
         'score' => $app->calculated_score ?? $app->calculateScore(),
         'created_at' => $app->created_at?->format('d/m/Y H:i') ?? now()->format('d/m/Y H:i'),
     ];
-
-    return Redirect::to('/success')->with(['data' => $data]);
-})->middleware('throttle:reprint');
+}
+}
 // require __DIR__.'/settings.php';
