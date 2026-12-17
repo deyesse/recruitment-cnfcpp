@@ -11,8 +11,9 @@
         $isNettoyage = $posType === 'nettoyage';
 
         $posTitle = $pos?->name ?? ($app->position_name ?? ($isNettoyage ? 'عون تنظيف' : 'خطة رقم ' . $app->position));
+        $formattedPosCode = ctype_digit(trim((string) $app->position)) ? str_pad(trim((string) $app->position), 2, '0', STR_PAD_LEFT) : $app->position;
         $age = $app->getDetailedAgeAtReferenceDate() ?? ($app->birth_date ? $app->birth_date->age . ' سنة' : '-');
-        $scoreFormatted = $app->score !== null ? number_format($app->score, 2) : '-';
+        $scoreFormatted = $app->score !== null ? number_format($app->score, 3) : '-';
 
         // Extract initials
         $initials = '';
@@ -275,7 +276,7 @@
                     <div class="candidate-subline">
                         <span>رقم التسجيل: <strong>#{{ $app->id }}</strong></span>
                         <span class="dot">•</span>
-                        <span>الخطة: <strong>{{ $app->position }} — {{ $posTitle }}</strong></span>
+                        <span>الخطة: <strong>{{ $formattedPosCode }} — {{ $posTitle }}</strong></span>
                         <span class="dot">•</span>
                         <span>تاريخ التسجيل: <span class="data-val-mono">{{ $app->created_at?->format('d/m/Y H:i') ?: '15/08/2026 12:38' }}</span></span>
                     </div>
@@ -343,7 +344,7 @@
 
                     <div class="data-item" style="margin-top: 6px;">
                         <span class="data-label">البريد الإلكتروني</span>
-                        <span class="data-val data-val-mono" style="font-size: 13px;">{{ $app->email ?: '-' }}</span>
+                        <span class="data-val data-val-mono" dir="ltr" style="font-size: 13px; display: inline-block; width: fit-content;">{{ $app->email ?: '-' }}</span>
                     </div>
                 </div>
 

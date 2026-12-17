@@ -207,6 +207,7 @@ class ApplicationsTable
 
                 TextColumn::make('email')
                     ->label('البريد الإلكتروني')
+                    ->extraAttributes(['dir' => 'ltr'])
                     ->searchable(),
 
                 TextColumn::make('tel')
@@ -234,6 +235,7 @@ class ApplicationsTable
 
                 TextColumn::make('position')
                     ->label('رمز الوظيفة / الخطة')
+                    ->formatStateUsing(fn ($state) => ctype_digit(trim((string) $state)) ? str_pad(trim((string) $state), 2, '0', STR_PAD_LEFT) : $state)
                     ->searchable()
                     ->sortable(),
 
