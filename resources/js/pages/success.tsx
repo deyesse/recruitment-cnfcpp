@@ -544,7 +544,7 @@ export default function Success({ data = {} }: SuccessProps) {
                         معدل السنة التاسعة أساسي / الثالثة ثانوي قديم:
                       </th>
                       <td colSpan={3} className="cell-value border border-slate-300 py-2.5 px-3 font-mono font-bold text-slate-950">
-                        {data.grade_9_average ? `${data.grade_9_average} / 20` : '-'}
+                        {data.grade_9_average ?? '-'}
                       </td>
                     </tr>
                   </tbody>
@@ -615,7 +615,7 @@ export default function Success({ data = {} }: SuccessProps) {
                         معدل السنة التاسعة أساسي / الثالثة ثانوي قديم:
                       </th>
                       <td colSpan={3} className="cell-value border border-slate-300 py-2.5 px-3 font-mono font-bold text-slate-950">
-                        {data.grade_9_average ? `${data.grade_9_average} / 20` : '-'}
+                        {data.grade_9_average ?? '-'}
                       </td>
                     </tr>
                   </tbody>
@@ -672,7 +672,7 @@ export default function Success({ data = {} }: SuccessProps) {
                         معدل السنة السادسة:
                       </th>
                       <td colSpan={3} className="cell-value border border-slate-300 py-2.5 px-3 font-mono font-bold text-slate-950">
-                        {data.grade_6_average ? `${data.grade_6_average} / 20` : '-'}
+                        {data.grade_6_average ?? '-'}
                       </td>
                     </tr>
                   </tbody>
