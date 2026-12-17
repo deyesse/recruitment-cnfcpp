@@ -288,7 +288,7 @@
                     <table class="doc-table w-full text-right text-xs border border-slate-900">
                         <tbody>
                             <tr>
-                                <th class="w-[22%] bg-slate-100 font-bold border border-slate-400 p-1.5 text-slate-900">معدل السنة التاسعة أساسي</th>
+                                <th class="w-[22%] bg-slate-100 font-bold border border-slate-400 p-1.5 text-slate-900">معدل السنة التاسعة أساسي / الثالثة ثانوي قديم</th>
                                 <td colspan="3" class="border border-slate-400 p-1.5 font-mono font-bold text-slate-950">{{ $data['grade_9_average'] ?? '-' }}</td>
                             </tr>
                         </tbody>
@@ -325,7 +325,7 @@
                     <table class="doc-table w-full text-right text-xs border border-slate-900">
                         <tbody>
                             <tr>
-                                <th class="w-[22%] bg-slate-100 font-bold border border-slate-400 p-1.5 text-slate-900">معدل السنة التاسعة أساسي</th>
+                                <th class="w-[22%] bg-slate-100 font-bold border border-slate-400 p-1.5 text-slate-900">معدل السنة التاسعة أساسي / الثالثة ثانوي قديم</th>
                                 <td colspan="3" class="border border-slate-400 p-1.5 font-mono font-bold text-slate-950">{{ $data['grade_9_average'] ?? '-' }}</td>
                             </tr>
                         </tbody>

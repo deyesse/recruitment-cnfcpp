@@ -511,9 +511,6 @@ export default function Success({ data = {} }: SuccessProps) {
                       </th>
                       <td colSpan={3} className="cell-value border border-slate-300 py-2.5 px-3 font-bold text-slate-950">
                         <span>{data.school_level || '-'}</span>
-                        <span className="text-slate-500 font-normal mr-2 text-xs">
-                          (الشروط: أدناه التاسعة أساسي بنجاح وأقصاه الرابعة ثانوي منهاة نظام جديد)
-                        </span>
                       </td>
                     </tr>
                     {(data.school_institution || data.end_school_year) && (
@@ -544,7 +541,7 @@ export default function Success({ data = {} }: SuccessProps) {
                   <tbody>
                     <tr>
                       <th className="cell-label w-[20%] bg-slate-50 font-bold border border-slate-300 py-2.5 px-3 text-slate-800">
-                        معدل السنة التاسعة أساسي:
+                        معدل السنة التاسعة أساسي / الثالثة ثانوي قديم:
                       </th>
                       <td colSpan={3} className="cell-value border border-slate-300 py-2.5 px-3 font-mono font-bold text-slate-950">
                         {data.grade_9_average ? `${data.grade_9_average} / 20` : '-'}
@@ -571,9 +568,6 @@ export default function Success({ data = {} }: SuccessProps) {
                       </th>
                       <td colSpan={3} className="cell-value border border-slate-300 py-2.5 px-3 font-bold text-slate-950">
                         <span>{data.school_level || '-'}</span>
-                        <span className="text-slate-500 font-normal mr-2 text-xs">
-                          (الشروط: أدناه التاسعة أساسي بنجاح وأقصاه الرابعة ثانوي منهاة ودون نجاح)
-                        </span>
                       </td>
                     </tr>
                     <tr>
@@ -618,7 +612,7 @@ export default function Success({ data = {} }: SuccessProps) {
                   <tbody>
                     <tr>
                       <th className="cell-label w-[20%] bg-slate-50 font-bold border border-slate-300 py-2.5 px-3 text-slate-800">
-                        معدل السنة التاسعة أساسي:
+                        معدل السنة التاسعة أساسي / الثالثة ثانوي قديم:
                       </th>
                       <td colSpan={3} className="cell-value border border-slate-300 py-2.5 px-3 font-mono font-bold text-slate-950">
                         {data.grade_9_average ? `${data.grade_9_average} / 20` : '-'}
@@ -645,9 +639,6 @@ export default function Success({ data = {} }: SuccessProps) {
                       </th>
                       <td colSpan={3} className="cell-value border border-slate-300 py-2.5 px-3 font-bold text-slate-950">
                         <span>{data.school_level || '-'}</span>
-                        <span className="text-slate-500 font-normal mr-2 text-xs">
-                          (الشروط: أدناه السادسة أساسي بنجاح وأقصاه التاسعة أساسي منهاة ودون نجاح)
-                        </span>
                       </td>
                     </tr>
                     {(data.school_institution || data.end_school_year) && (
