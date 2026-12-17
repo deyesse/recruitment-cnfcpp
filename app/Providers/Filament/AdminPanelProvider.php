@@ -43,7 +43,7 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
                 fn () => new \Illuminate\Support\HtmlString(
-                    '<style>.fi-one-time-code-input-ctn{direction:ltr !important;text-align:left !important;}.fi-one-time-code-input-ctn input.fi-one-time-code-input{direction:ltr !important;text-align:left !important;}</style>'
+                    '<style>.fi-one-time-code-input-ctn{direction:ltr !important;text-align:left !important;}.fi-one-time-code-input-ctn input.fi-one-time-code-input{direction:ltr !important;text-align:left !important;}.fi-one-time-code-input-digit-field{border:2px solid #94a3b8 !important;background:#f8fafc !important;}</style>'
                 )
             )
             ->databaseNotifications()

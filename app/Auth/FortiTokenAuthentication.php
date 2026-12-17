@@ -11,7 +11,6 @@ use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthentication;
 use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthenticationRecovery;
 use Filament\Facades\Filament;
-use Filament\Forms\Components\OneTimeCodeInput;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
@@ -114,8 +113,18 @@ class FortiTokenAuthentication extends AppAuthentication
         $isRecoverable = $this->isRecoverable();
 
         return [
-            OneTimeCodeInput::make('code')
+            TextInput::make('code')
                 ->label(__('filament-panels::auth/multi-factor/app/provider.login_form.code.label'))
+                ->placeholder('000000')
+                ->autocomplete('one-time-code')
+                ->autofocus()
+                ->extraInputAttributes([
+                    'inputmode' => 'numeric',
+                    'maxlength' => '6',
+                    'pattern' => '[0-9]{6}',
+                    'dir' => 'ltr',
+                    'style' => 'text-align:center;font-size:1.5rem;letter-spacing:0.5rem;font-family:monospace;font-weight:700;',
+                ])
                 ->belowContent(fn (Get $get): Action => Action::make('useRecoveryCode')
                     ->label(__('filament-panels::auth/multi-factor/app/provider.login_form.code.actions.use_recovery_code.label'))
                     ->link()
