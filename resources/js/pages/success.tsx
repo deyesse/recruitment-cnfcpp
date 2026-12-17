@@ -501,7 +501,7 @@ export default function Success({ data = {} }: SuccessProps) {
             <>
               <section className="section-block mb-5">
                 <h2 className="section-heading text-xs md:text-sm font-extrabold text-white bg-teal-800 py-1.5 px-4 rounded-t flex items-center justify-between">
-                  <span>II. المستوى الدراسي والتكوين</span>
+                  <span>II. المستوى التعليمي</span>
                 </h2>
                 <table className="doc-table w-full text-right text-xs md:text-sm border border-slate-300 border-t-0">
                   <tbody>
@@ -629,7 +629,7 @@ export default function Success({ data = {} }: SuccessProps) {
             <>
               <section className="section-block mb-5">
                 <h2 className="section-heading text-xs md:text-sm font-extrabold text-white bg-teal-800 py-1.5 px-4 rounded-t flex items-center justify-between">
-                  <span>II. المستوى الدراسي والتكوين</span>
+                  <span>II. المستوى التعليمي</span>
                 </h2>
                 <table className="doc-table w-full text-right text-xs md:text-sm border border-slate-300 border-t-0">
                   <tbody>
