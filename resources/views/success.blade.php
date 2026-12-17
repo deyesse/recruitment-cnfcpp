@@ -297,7 +297,7 @@
             @elseif($isChauffeur)
                 <section class="mb-3">
                     <h2 class="text-sm md:text-base font-extrabold text-slate-900 bg-slate-200/80 px-2.5 py-1 rounded border-r-4 border-slate-900 mb-1.5">
-                        II- المستوى الدراسي وبيانات رخصة السياقة
+                        II- المستوى التعليمي وبيانات رخصة السياقة
                     </h2>
                     <table class="doc-table w-full text-right text-xs border border-slate-900">
                         <tbody>
