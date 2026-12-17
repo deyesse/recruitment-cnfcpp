@@ -53,7 +53,7 @@ class SecurityHeaders
             "form-action 'self'",
             "frame-ancestors 'none'",
             "object-src 'none'",
-            "img-src 'self' data: blob:",
+            "img-src 'self' data: blob: https://ui-avatars.com",
             "font-src 'self' https://fonts.bunny.net data:",
             "style-src 'self' 'unsafe-inline' https://fonts.bunny.net" . $viteDevSources,
             "script-src 'self' 'unsafe-inline' 'unsafe-eval'" . $viteDevSources,
