@@ -26,14 +26,25 @@ class FortiTokenAuthentication extends AppAuthentication
      */
     protected int $codeWindow = 2;
 
-    public function verifyCode(string $code, ?string $secret = null): bool
+    public function verifyCode(string $code, ?string $secret = null, bool $shouldPreventCodeReuse = false): bool
     {
         $normalized = preg_replace('/\s+/', '', trim($code)) ?? trim($code);
-        /** @var HasAppAuthentication $user */
+        /** @var HasAppAuthentication|null $user */
         $user = Filament::auth()->user();
-        $resolvedSecret = $secret ?? $this->getSecret($user);
+        $resolvedSecret = $secret ?? ($user ? $this->getSecret($user) : null);
+
+        if (blank($resolvedSecret)) {
+            return false;
+        }
 
         if ((bool) $this->google2FA->verifyKey($resolvedSecret, $normalized, $this->getCodeWindow())) {
+            if ($shouldPreventCodeReuse && $user instanceof Authenticatable) {
+                $replayKey = 'fortitoken_replay:' . $user->getAuthIdentifier() . ':' . hash('sha256', $normalized);
+                if (! Cache::add($replayKey, true, 90)) {
+                    return false;
+                }
+            }
+
             return true;
         }
 
