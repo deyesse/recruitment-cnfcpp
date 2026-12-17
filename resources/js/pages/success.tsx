@@ -331,7 +331,7 @@ export default function Success({ data = {} }: SuccessProps) {
                     البريد الإلكتروني:
                   </th>
                   <td className="cell-value border border-slate-300 py-2.5 px-3 font-mono text-xs font-bold text-slate-950">
-                    {data.email || '-'}
+                    <span dir="ltr" className="inline-block">{data.email || '-'}</span>
                   </td>
                 </tr>
               </tbody>

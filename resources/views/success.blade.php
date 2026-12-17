@@ -186,7 +186,7 @@
                             <th class="bg-slate-100 font-bold border border-slate-400 p-1.5 text-slate-900">الولاية / المعتمدية</th>
                             <td class="border border-slate-400 p-1.5 text-slate-900">{{ trim(($data['governorate'] ?? '') . ' - ' . ($data['city'] ?? ''), ' -') ?: '-' }}</td>
                             <th class="bg-slate-100 font-bold border border-slate-400 p-1.5 text-slate-900">البريد الإلكتروني</th>
-                            <td class="border border-slate-400 p-1.5 font-mono text-[11px] text-slate-950">{{ $data['email'] ?? '-' }}</td>
+                            <td class="border border-slate-400 p-1.5 font-mono text-[11px] text-slate-950"><span dir="ltr" class="inline-block">{{ $data['email'] ?? '-' }}</span></td>
                         </tr>
                     </tbody>
                 </table>
