@@ -57,6 +57,7 @@ interface SuccessProps {
 
 export default function Success({ data = {} }: SuccessProps) {
   const posCode = String(data.position || '').trim()
+  const formattedPosCode = /^\d+$/.test(posCode) ? posCode.padStart(2, '0') : posCode
   const posNum = parseInt(posCode, 10)
   const posType = data.position_type || (
     posNum >= 1 && posNum <= 15 ? 'cadre' :
@@ -102,7 +103,7 @@ export default function Success({ data = {} }: SuccessProps) {
     .join(' - ')
 
   const scoreFormatted = data.score !== undefined && data.score !== null && data.score !== ''
-    ? (typeof data.score === 'number' ? Number(data.score).toFixed(2) : data.score)
+    ? (!Number.isNaN(Number(data.score)) ? Number(data.score).toFixed(3) : data.score)
     : '-'
 
   const logoSrc = data.logo_url || '/cnfcpp.png'
@@ -231,7 +232,7 @@ export default function Success({ data = {} }: SuccessProps) {
                 <span className="font-extrabold text-slate-900 text-xs md:text-sm">{posTitle}</span>
                 <span className="text-slate-400 font-bold">—</span>
                 <span className="font-mono font-black text-base md:text-lg text-slate-950 px-1.5 py-0.5 rounded bg-slate-200/60 border border-slate-300">
-                  {data.position || '—'}
+                  {formattedPosCode || '—'}
                 </span>
               </div>
 
@@ -412,14 +413,6 @@ export default function Success({ data = {} }: SuccessProps) {
                         {data.grad_average || '-'}
                       </td>
                     </tr>
-                    <tr>
-                      <th className="cell-label bg-slate-50 font-bold border border-slate-300 py-2.5 px-3 text-slate-800">
-                        مجموع النقاط المحتسب:
-                      </th>
-                      <td colSpan={3} className="cell-value border border-slate-300 py-2.5 px-3 font-mono font-black text-teal-800 text-sm md:text-base">
-                        {scoreFormatted} نقطة
-                      </td>
-                    </tr>
                   </tbody>
                 </table>
               </section>
@@ -497,14 +490,6 @@ export default function Success({ data = {} }: SuccessProps) {
                         {data.grad_average || '-'}
                       </td>
                     </tr>
-                    <tr>
-                      <th className="cell-label bg-slate-50 font-bold border border-slate-300 py-2.5 px-3 text-slate-800">
-                        مجموع النقاط المحتسب:
-                      </th>
-                      <td colSpan={3} className="cell-value border border-slate-300 py-2.5 px-3 font-mono font-black text-teal-800 text-sm md:text-base">
-                        {scoreFormatted} نقطة
-                      </td>
-                    </tr>
                   </tbody>
                 </table>
               </section>
@@ -561,14 +546,8 @@ export default function Success({ data = {} }: SuccessProps) {
                       <th className="cell-label w-[20%] bg-slate-50 font-bold border border-slate-300 py-2.5 px-3 text-slate-800">
                         معدل السنة التاسعة أساسي:
                       </th>
-                      <td className="cell-value w-[30%] border border-slate-300 py-2.5 px-3 font-mono font-bold text-slate-950">
+                      <td colSpan={3} className="cell-value border border-slate-300 py-2.5 px-3 font-mono font-bold text-slate-950">
                         {data.grade_9_average ? `${data.grade_9_average} / 20` : '-'}
-                      </td>
-                      <th className="cell-label w-[20%] bg-slate-50 font-bold border border-slate-300 py-2.5 px-3 text-slate-800">
-                        مجموع النقاط المحتسب:
-                      </th>
-                      <td className="cell-value w-[30%] border border-slate-300 py-2.5 px-3 font-mono font-black text-teal-800 text-sm md:text-base">
-                        {scoreFormatted} نقطة
                       </td>
                     </tr>
                   </tbody>
@@ -641,14 +620,8 @@ export default function Success({ data = {} }: SuccessProps) {
                       <th className="cell-label w-[20%] bg-slate-50 font-bold border border-slate-300 py-2.5 px-3 text-slate-800">
                         معدل السنة التاسعة أساسي:
                       </th>
-                      <td className="cell-value w-[30%] border border-slate-300 py-2.5 px-3 font-mono font-bold text-slate-950">
+                      <td colSpan={3} className="cell-value border border-slate-300 py-2.5 px-3 font-mono font-bold text-slate-950">
                         {data.grade_9_average ? `${data.grade_9_average} / 20` : '-'}
-                      </td>
-                      <th className="cell-label w-[20%] bg-slate-50 font-bold border border-slate-300 py-2.5 px-3 text-slate-800">
-                        مجموع النقاط المحتسب:
-                      </th>
-                      <td className="cell-value w-[30%] border border-slate-300 py-2.5 px-3 font-mono font-black text-teal-800 text-sm md:text-base">
-                        {scoreFormatted} نقطة
                       </td>
                     </tr>
                   </tbody>
@@ -707,14 +680,8 @@ export default function Success({ data = {} }: SuccessProps) {
                       <th className="cell-label w-[20%] bg-slate-50 font-bold border border-slate-300 py-2.5 px-3 text-slate-800">
                         معدل السنة السادسة أساسي:
                       </th>
-                      <td className="cell-value w-[30%] border border-slate-300 py-2.5 px-3 font-mono font-bold text-slate-950">
+                      <td colSpan={3} className="cell-value border border-slate-300 py-2.5 px-3 font-mono font-bold text-slate-950">
                         {data.grade_6_average ? `${data.grade_6_average} / 20` : '-'}
-                      </td>
-                      <th className="cell-label w-[20%] bg-slate-50 font-bold border border-slate-300 py-2.5 px-3 text-slate-800">
-                        مجموع النقاط المحتسب:
-                      </th>
-                      <td className="cell-value w-[30%] border border-slate-300 py-2.5 px-3 font-mono font-black text-teal-800 text-sm md:text-base">
-                        {scoreFormatted} نقطة
                       </td>
                     </tr>
                   </tbody>

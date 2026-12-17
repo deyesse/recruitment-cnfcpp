@@ -1,6 +1,7 @@
 @php
     $data = session('data') ?? [];
-    $posCode = (string)($data['position'] ?? '');
+    $posCode = trim((string)($data['position'] ?? ''));
+    $formattedPosCode = ctype_digit($posCode) ? str_pad($posCode, 2, '0', STR_PAD_LEFT) : $posCode;
     $posNum = (int)$posCode;
     $posName = $data['position_name'] ?? '';
     $posType = $data['position_type'] ?? (
@@ -137,7 +138,7 @@
                     </div>
                     @if(($data['show_score'] ?? true) !== false)
                         <div class="border border-slate-900 rounded px-3 py-1 text-xs md:text-sm font-bold bg-slate-50 text-slate-950">
-                            مجموع النقاط: <span class="font-mono font-black text-sm md:text-base mr-1">{{ $data['score'] ?? '-' }}</span>
+                            مجموع النقاط: <span class="font-mono font-black text-sm md:text-base mr-1">{{ isset($data['score']) && is_numeric($data['score']) ? number_format((float) $data['score'], 3) : ($data['score'] ?? '-') }}</span>
                         </div>
                     @endif
                 </div>
@@ -153,7 +154,7 @@
                         <tr>
                             <th class="w-[22%] bg-slate-100 font-bold border border-slate-400 p-1.5 text-slate-900">رمز وخطة المناظرة</th>
                             <td colspan="3" class="border border-slate-400 p-1.5 font-bold text-slate-950">
-                                <span class="bg-slate-900 text-white px-2 py-0.5 rounded text-xs font-mono ml-2">{{ $data['position'] ?? '-' }}</span>
+                                <span class="bg-slate-900 text-white px-2 py-0.5 rounded text-xs font-mono ml-2">{{ $formattedPosCode ?: '-' }}</span>
                                 <span>{{ $data['position_name'] ?? $catTitle }}</span>
                             </td>
                         </tr>

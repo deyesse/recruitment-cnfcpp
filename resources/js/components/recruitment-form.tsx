@@ -344,7 +344,8 @@ export const RecruitmentForm: React.FC<any> = (deadlineDate, positions) => {
                             <option value="">-- اختر رمز المناظرة --</option>
                             {Array.isArray(positions) && positions.map((pos: any) => {
                                 const code = typeof pos === 'object' ? pos.code : pos;
-                                const name = typeof pos === 'object' ? `${pos.code} - ${pos.name} (${pos.specialty || pos.degree})` : pos;
+                                const paddedCode = /^\d+$/.test(String(code).trim()) ? String(code).trim().padStart(2, '0') : code;
+                                const name = typeof pos === 'object' ? `${paddedCode} - ${pos.name} (${pos.specialty || pos.degree})` : paddedCode;
                                 return (
                                     <option key={code} value={code}>
                                         {name}
@@ -364,7 +365,7 @@ export const RecruitmentForm: React.FC<any> = (deadlineDate, positions) => {
                             <div className="mt-3 p-3 bg-white rounded border border-amber-200 text-sm text-gray-700">
                                 <strong>الخطة المختارة :</strong> {
                                     Array.isArray(positions) && positions.find((p: any) => (p.code || p) == data.position)?.name
-                                } | <strong>رمز المناظرة :</strong> {data.position}
+                                } | <strong>رمز المناظرة :</strong> {/^\d+$/.test(String(data.position).trim()) ? String(data.position).trim().padStart(2, '0') : data.position}
                             </div>
                         )}
                     </div>
