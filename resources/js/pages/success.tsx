@@ -669,7 +669,7 @@ export default function Success({ data = {} }: SuccessProps) {
                   <tbody>
                     <tr>
                       <th className="cell-label w-[20%] bg-slate-50 font-bold border border-slate-300 py-2.5 px-3 text-slate-800">
-                        معدل السنة السادسة أساسي:
+                        معدل السنة السادسة:
                       </th>
                       <td colSpan={3} className="cell-value border border-slate-300 py-2.5 px-3 font-mono font-bold text-slate-950">
                         {data.grade_6_average ? `${data.grade_6_average} / 20` : '-'}
