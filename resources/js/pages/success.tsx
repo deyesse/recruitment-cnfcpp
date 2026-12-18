@@ -484,7 +484,7 @@ export default function Success({ data = {} }: SuccessProps) {
                         {data.btp_average || data.bac_average || '-'}
                       </td>
                       <th className="cell-label w-[20%] bg-slate-50 font-bold border border-slate-300 py-2.5 px-3 text-slate-800">
-                        معدل سنة التخرج:
+                        معدل ختم التكوين بمؤهل التقني السامي:
                       </th>
                       <td className="cell-value w-[30%] border border-slate-300 py-2.5 px-3 font-mono font-bold text-slate-950">
                         {data.grad_average || '-'}

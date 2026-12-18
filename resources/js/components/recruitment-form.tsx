@@ -785,7 +785,7 @@ export const RecruitmentForm: React.FC<any> = (deadlineDate, positions) => {
                                     </div>
                                     <div className="md:col-span-12">
                                         <InputGroup
-                                            label="معدل سنة التخرج"
+                                            label="معدل ختم التكوين بمؤهل التقني السامي"
                                             name="grad_average"
                                             type="number"
                                             step="0.01"

@@ -261,7 +261,7 @@
                             <tr>
                                 <th class="w-[22%] bg-slate-100 font-bold border border-slate-400 p-1.5 text-slate-900">معدل مؤهل التقني أو البكالوريا</th>
                                 <td class="w-[28%] border border-slate-400 p-1.5 font-mono font-bold text-slate-950">{{ $data['btp_average'] ?? ($data['bac_average'] ?? '-') }}</td>
-                                <th class="w-[22%] bg-slate-100 font-bold border border-slate-400 p-1.5 text-slate-900">معدل سنة التخرج</th>
+                                <th class="w-[22%] bg-slate-100 font-bold border border-slate-400 p-1.5 text-slate-900">معدل ختم التكوين بمؤهل التقني السامي</th>
                                 <td class="w-[28%] border border-slate-400 p-1.5 font-mono font-bold text-slate-950">{{ $data['grad_average'] ?? '-' }}</td>
                             </tr>
                         </tbody>
