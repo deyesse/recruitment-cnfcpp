@@ -53,6 +53,9 @@ class UserForm
                     ->required(),
 
                 DateTimePicker::make('email_verified_at')
+                    ->native(false)
+                    ->seconds(false)
+                    ->displayFormat('d/m/Y H:i')
                     ->label('تاريخ التحقق من البريد الإلكتروني')
                     ->visible(fn () => (bool) auth()->user()?->isSuperAdmin()),
 

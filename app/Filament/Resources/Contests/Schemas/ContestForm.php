@@ -56,12 +56,18 @@ class ContestForm
                             ->columnSpanFull(),
 
                         DateTimePicker::make('starts_at')
+                            ->native(false)
+                            ->seconds(false)
+                            ->displayFormat('d/m/Y H:i')
                             ->format('Y-m-d H:i')
                             ->label('تاريخ ووقت فتح المناظرة')
                             ->nullable()
                             ->helperText('اتركه فارغاً إذا كانت المناظرة مفتوحة فوراً'),
 
                         DateTimePicker::make('ends_at')
+                            ->native(false)
+                            ->seconds(false)
+                            ->displayFormat('d/m/Y H:i')
                             ->format('Y-m-d H:i')
                             ->label('تاريخ ووقت غلق المناظرة')
                             ->required()
