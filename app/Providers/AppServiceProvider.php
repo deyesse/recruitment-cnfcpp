@@ -15,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Number;
 use Illuminate\Support\ServiceProvider;
 
@@ -35,6 +36,15 @@ class AppServiceProvider extends ServiceProvider
     {
         App::setLocale('ar');
         Number::useLocale('fr');
+
+        if (str_starts_with((string) config('app.url'), 'https://')) {
+            URL::forceScheme('https');
+        }
+
+        $trustedProxies = config('app.trusted_proxies');
+        if (filled($trustedProxies)) {
+            \Illuminate\Http\Middleware\TrustProxies::at($trustedProxies);
+        }
 
         // Use Tunisian Arabic month names (جانفي، فيفري، مارس، أفريل، ماي، جوان، جويلية، أوت...) globally in Carbon
         $tunisianMonths = ['جانفي', 'فيفري', 'مارس', 'أفريل', 'ماي', 'جوان', 'جويلية', 'أوت', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
