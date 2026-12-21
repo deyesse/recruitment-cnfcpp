@@ -29,7 +29,7 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->favicon(asset('cnfcpp.png'))
+            ->favicon('/cnfcpp.png')
             ->brandLogo(fn () => view('logo'))
             ->login()
             ->profile()
