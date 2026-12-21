@@ -30,7 +30,9 @@ Route::get('/', function () {
             'min_age' => $pos->contestType?->min_age,
             'max_age' => $pos->contestType?->max_age,
             'age_reference_date' => $pos->contestType?->age_reference_date?->format('Y-m-d'),
-            'min_score' => $pos->contestType?->min_score ?? 12.0,
+            'min_score' => $pos->contestType?->min_score ?? 0.0,
+            'coeff_bac_btp' => $pos->contestType?->coeff_bac_btp,
+            'coeff_grad_degree' => $pos->contestType?->coeff_grad_degree,
             'driving_license_min_years' => $pos->contestType?->driving_license_min_years,
             'school_levels' => $pos->contestType?->school_levels ?? [],
             'has_driving_license' => (bool) ($pos->contestType?->has_driving_license ?? (($pos->contestType?->code ?? $pos->type) === 'chauffeur')),
@@ -128,7 +130,7 @@ Route::post('/apply', function (ApplicationRequest $request) {
     $validated['position_name'] = $positionModel?->name;
     $validated['position_type'] = $positionModel?->contestType?->code ?? $positionModel?->type ?? 'cadre';
     $validated['base_average_field'] = $positionModel?->contestType?->base_average_field ?? 'bac_average';
-    $validated['min_score'] = $positionModel?->contestType?->min_score ?? 12.0;
+    $validated['min_score'] = $positionModel?->contestType?->min_score ?? 0.0;
 
     $allowedCreateFields = [
         'contest_id',
@@ -270,7 +272,7 @@ function buildApplicationPresentationData(\App\Models\Application $app): array
         'position_name' => $posName,
         'position_type' => $positionForPrint?->contestType?->code ?? $positionForPrint?->type ?? 'cadre',
         'base_average_field' => $positionForPrint?->contestType?->base_average_field ?? 'bac_average',
-        'min_score' => $positionForPrint?->contestType?->min_score ?? 12.0,
+        'min_score' => $positionForPrint?->contestType?->min_score ?? 0.0,
         'name' => $app->name,
         'gender' => $app->gender,
         'birth_date' => $app->birth_date?->format('d/m/Y'),

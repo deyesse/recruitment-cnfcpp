@@ -221,18 +221,22 @@ export const RecruitmentForm: React.FC<any> = (deadlineDate, positions) => {
     // Real-time score calculation
     let calculatedScore: number | null = null;
     let scoreError: string | null = null;
-    const minScore = 12.0;
+    const minScore = selectedPos?.min_score != null ? Number(selectedPos.min_score) : 0;
 
     if (data.position && selectedPos) {
         if (profileType === 'cadre' || profileType === 'technicien') {
             const bac = parseFloat(data.bac_average);
             const grad = parseFloat(data.grad_average);
             if (!isNaN(bac) && !isNaN(grad)) {
-                const coeffBac = profileType === 'technicien' ? 0.4 : 0.6;
-                const coeffGrad = profileType === 'technicien' ? 0.6 : 0.4;
+                const coeffBac = selectedPos.coeff_bac_btp != null
+                    ? Number(selectedPos.coeff_bac_btp)
+                    : (profileType === 'technicien' ? 0.4 : 0.6);
+                const coeffGrad = selectedPos.coeff_grad_degree != null
+                    ? Number(selectedPos.coeff_grad_degree)
+                    : (profileType === 'technicien' ? 0.6 : 0.4);
                 calculatedScore = Math.round((bac * coeffBac + grad * coeffGrad) * 1000) / 1000;
-                if (calculatedScore < minScore) {
-                    scoreError = `مجموع النقاط المحسوب (${calculatedScore.toFixed(2)}) أقل من الحد الأدنى المطلوب لقبول الترشح (12.00).`;
+                if (minScore > 0 && calculatedScore < minScore) {
+                    scoreError = `مجموع النقاط المحسوب (${calculatedScore.toFixed(2)}) أقل من الحد الأدنى المطلوب لقبول الترشح (${minScore.toFixed(2)}).`;
                 }
             }
         }

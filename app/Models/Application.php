@@ -224,9 +224,9 @@ class Application extends Model
                 ?? $pos?->contestType
                 ?? ContestType::where('code', $pos?->type ?? 'cadre')->first();
 
-            // 3. Vérification du score minimum
-            $minScore     = $app->contest?->min_score ?? $contestType?->min_score ?? 12.0;
-            $scoreOk      = ($score >= $minScore);
+            // 3. Vérification du score minimum (priorité au ContestType)
+            $minScore     = $contestType?->min_score ?? $app->contest?->min_score ?? 0.0;
+            $scoreOk      = ($minScore <= 0) || ($score >= $minScore);
 
             // 4. Vérification de l'âge maximum (critère d'éligibilité, pas un bonus)
             //    Si le ContestType définit un max_age + age_reference_date,

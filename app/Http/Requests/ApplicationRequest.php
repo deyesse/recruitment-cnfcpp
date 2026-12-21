@@ -198,9 +198,9 @@ class ApplicationRequest extends FormRequest
                 // 2. Check Minimum Score Eligibility
                 $tempApp = new Application($this->all());
                 $score = $tempApp->calculateScore();
-                $minScore = $contestType?->min_score ?? 12.0;
+                $minScore = $contestType?->min_score ?? 0.0;
 
-                if ($score < $minScore) {
+                if ($minScore > 0 && $score < $minScore) {
                     $formattedScore = number_format($score, 2);
                     $formattedMin = number_format($minScore, 2);
                     $profileType = $contestType?->code ?? $pos->type ?? 'cadre';
