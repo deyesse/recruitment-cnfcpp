@@ -456,6 +456,19 @@
                                 <span class="data-val data-val-mono" style="color: #0d9488;">{{ $app->grad_average ? number_format($app->grad_average, 2) : '-' }}</span>
                             </div>
                         </div>
+                        @if($app->equivalence_decision || $app->equivalence_date)
+                            <div class="divider-line"></div>
+                            <div class="data-row-2col" style="margin-bottom: 0;">
+                                <div class="data-item">
+                                    <span class="data-label">قرار المعادلة رقم</span>
+                                    <span class="data-val">{{ $app->equivalence_decision ?: '-' }}</span>
+                                </div>
+                                <div class="data-item">
+                                    <span class="data-label">تاريخ المعادلة</span>
+                                    <span class="data-val data-val-mono">{{ $app->equivalence_date?->format('d/m/Y') ?: '-' }}</span>
+                                </div>
+                            </div>
+                        @endif
 
                     @else
                         {{-- CADRE --}}
@@ -484,6 +497,19 @@
                                 <span class="data-val data-val-mono" style="color: #0d9488;">{{ $app->grad_average ? number_format($app->grad_average, 2) : '-' }}</span>
                             </div>
                         </div>
+                        @if($app->equivalence_decision || $app->equivalence_date)
+                            <div class="divider-line"></div>
+                            <div class="data-row-2col" style="margin-bottom: 0;">
+                                <div class="data-item">
+                                    <span class="data-label">قرار المعادلة رقم</span>
+                                    <span class="data-val">{{ $app->equivalence_decision ?: '-' }}</span>
+                                </div>
+                                <div class="data-item">
+                                    <span class="data-label">تاريخ المعادلة</span>
+                                    <span class="data-val data-val-mono">{{ $app->equivalence_date?->format('d/m/Y') ?: '-' }}</span>
+                                </div>
+                            </div>
+                        @endif
                     @endif
 
                 </div>
